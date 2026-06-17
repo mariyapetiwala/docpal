@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart Symptom Checker - Step 2</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            background-color: #f4f7fe;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .top-nav {
+            padding: 20px;
+            position: absolute;
+            top: 0; left: 0;
+        }
+        .top-nav button {
+            background: none; border: none; color: #64748b; font-weight: 600; font-size: 1rem; cursor: pointer; display: flex; align-items: center; gap: 8px; font-family: 'Inter', sans-serif;
+        }
+        .top-nav button:hover { color: #1e293b; }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background: #e2e8f0;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 33%; /* Step 2 */
+            background: linear-gradient(90deg, #4f46e5, #3b82f6);
+            transition: width 0.5s ease;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 70px 20px 40px;
+        }
+
+        /* Step Indicator */
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        .pill {
+            padding: 10px 20px;
+            border-radius: 25px;
+            background: white;
+            color: #64748b;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .pill.active {
+            background: #eff6ff;
+            color: #3b82f6;
+            border-color: #bfdbfe;
+        }
+
+        /* System Display */
+        .system-display {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .system-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 12px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            border: 1px solid #e2e8f0;
+            font-weight: 700;
+            color: #3b82f6;
+            font-size: 1.1rem;
+        }
+
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 10px; }
+
+        /* Sections */
+        .section-box {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            border: 1px solid #f1f5f9;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        
+        .tag-gray { background: #f1f5f9; color: #64748b; font-size: 0.75rem; padding: 4px 12px; border-radius: 12px; font-weight: 700; margin-left: 5px;}
+        .tag-purple { background: #f3e8ff; color: #a855f7; font-size: 0.75rem; padding: 4px 12px; border-radius: 12px; font-weight: 700; margin-left: 5px; }
+
+        /* Multi-select Cards */
+        .card-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .sym-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 22px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            background: white;
+            font-weight: 600;
+            color: #475569;
+            font-size: 1rem;
+            align-items: center;
+            gap: 5px;
+            text-align: center;
+        }
+
+        .sym-card:hover {
+            border-color: #cbd5e1;
+            background: #f8fafc;
+        }
+
+        /* HIGHLIGHT STATE (No checkbox styling) */
+        .sym-card.selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            color: #1e3a8a;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.1);
+        }
+
+
+        /* Next Button */
+        div.action-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+        .btn-next {
+            background: linear-gradient(135deg, #a855f7, #818cf8);
+            color: white;
+            border: none;
+            padding: 16px 45px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(168, 85, 247, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .btn-next:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(168, 85, 247, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP PROGRESS BAR -->
+    <div class="progress-container">
+        <div class="progress-fill"></div>
+    </div>
+
+    <div class="top-nav">
+        <button onclick="window.location.href='symptom-step-1.html'"><i class="fa-solid fa-arrow-left"></i> Back</button>
+    </div>
+
+    <div class="container">
+        
+        <!-- STEP INDICATOR -->
+        <div class="step-indicator">
+            <div class="pill active"><i class="fa-solid fa-child"></i> 1. Body Area</div>
+            <div class="pill active"><i class="fa-solid fa-clipboard-list"></i> 2. Symptoms</div>
+            <div class="pill"><i class="fa-solid fa-microscope"></i> 3. Evaluation</div>
+            <div class="pill"><i class="fa-solid fa-file-medical"></i> 4. Result</div>
+        </div>
+
+        <!-- SELECTED SYSTEM -->
+        <div class="system-display">
+            <div class="system-badge" id="system-badge">
+                <span id="sys-icon">❓</span>
+                <span id="sys-name">Loading...</span>
+            </div>
+        </div>
+
+        <div class="header">
+            <h1>Select your symptoms</h1>
+            <p style="color:#64748b;">Choose the symptoms that best describe how you feel</p>
+        </div>
+
+        <!-- SECTION 1: COMMON -->
+        <div class="section-box">
+            <div class="section-header">
+                <i class="fa-solid fa-circle" style="color:#3b82f6; font-size:0.8rem;"></i> Common Symptoms
+                <span class="tag-gray">Low Weight</span>
+            </div>
+            <div class="card-grid" id="common-grid">
+                <!-- JS populated -->
+            </div>
+        </div>
+
+        <!-- SECTION 2: SPECIFIC -->
+        <div class="section-box">
+            <div class="section-header">
+                <i class="fa-solid fa-circle" style="color:#a855f7; font-size:0.8rem;"></i> Specific Symptoms
+                <span class="tag-purple">Improves Accuracy (High Weight)</span>
+            </div>
+            <div class="card-grid" id="specific-grid">
+                <!-- JS populated -->
+            </div>
+        </div>
+
+        <!-- NEXT ACTION -->
+        <div class="action-row">
+            <button class="btn-next" onclick="saveAndNext()">Next: Evaluation <i class="fa-solid fa-angle-right"></i></button>
+        </div>
+
+    </div>
+
+    <script>
+        // Symptom Database
+        const db = {
+            "lungs": {
+                name: "Lungs", icon: "🫁",
+                common: ["Fatigue", "Headache", "Body ache", "Chills", "Weakness", "Anxiety", "Sleep issues", "Mild cough"],
+                specific: ["Fever", "Dry cough", "Loss of taste", "Loss of smell", "Shortness of breath", "Chest pain", "Sore throat", "Wheezing", "Chest tightness", "Night coughing", "Breathing difficulty", "Rapid breathing", "Chest pressure"]
+            },
+            "heart": {
+                name: "Heart", icon: "❤️",
+                common: ["Fatigue", "Anxiety", "Weakness", "Restlessness", "Mild headache", "Sweating", "Irritability"],
+                specific: ["Chest pain", "Shortness of breath", "Pain in left arm", "Tightness in chest", "Nausea", "Dizziness", "Jaw pain", "High blood pressure", "Vision problems", "Nosebleeds"]
+            },
+            "brain": {
+                name: "Brain", icon: "🧠",
+                common: ["Fatigue", "Mood swings", "Neck stiffness", "Dizziness", "Irritability", "Sleep problems", "Headache", "Weakness", "Anxiety", "Appetite change"],
+                specific: ["Severe headache", "Throbbing pain", "Light sensitivity", "Sound sensitivity", "Nausea", "Vomiting", "Blurred vision", "Persistent sadness", "Loss of interest", "Sleep disturbance", "Low energy", "Hopelessness", "Difficulty concentrating", "Suicidal thoughts", "Excessive worry", "Restlessness", "Rapid heartbeat", "Sweating", "Trembling", "Shortness of breath", "Panic attacks"]
+            },
+            "stomach": {
+                name: "Stomach & Digestive", icon: "🍽️",
+                common: ["Headache", "Fatigue", "Body pain", "Loss of appetite", "Sweating", "Weakness", "Anxiety"],
+                specific: ["Vomiting", "Diarrhea", "Stomach cramps", "Nausea", "Fever", "Dehydration", "Stomach pain", "Bloating", "Acidity", "Burning sensation", "Indigestion", "Yellow skin", "Abdominal pain", "Swelling", "Dark urine", "Pale stool", "Chronic fatigue"]
+            },
+            "kidney": {
+                name: "Kidney", icon: "🧂",
+                common: ["Fatigue", "Sweating", "Weakness", "Fever", "Chills"],
+                specific: ["Severe back pain", "Pain during urination", "Blood in urine", "Frequent urination", "Nausea", "Vomiting", "Lower abdomen pain"]
+            },
+            "endocrine": {
+                name: "Endocrine", icon: "🧪",
+                common: ["Fatigue", "Irritability", "Weakness", "Headache", "Sweating"],
+                specific: ["Frequent urination", "Increased thirst", "Increased hunger", "Blurred vision", "Slow healing wounds", "Tingling feet", "Weight loss", "Dry mouth"]
+            },
+            "default": {
+                name: "General System", icon: "🔍",
+                common: ["Fatigue", "Vomiting", "Weakness", "Loss of appetite", "Sweating", "Headache", "Body pain"],
+                specific: ["High fever", "Severe headache", "Joint pain", "Muscle pain", "Skin rash", "Eye pain", "Nausea"]
+            }
+        };
+        // Add aliases for missing categories from Step 1 if any
+        db["blood"] = db["default"]; 
+        db["bones"] = { name: "Bones & Joints", icon: "🦴", common: ["Fatigue", "Weakness"], specific: ["Joint pain", "Muscle pain", "Visible deformity"] };
+        db["skin"] = { name: "Skin", icon: "🧴", common: ["Itching", "Redness"], specific: ["Skin rash", "Rapidly spreading rash"] };
+        db["eye"] = { name: "Eye", icon: "👁️", common: ["Watery eyes"], specific: ["Eye pain", "Vision problems", "Blurred vision"] };
+        db["ear"] = { name: "Ear", icon: "👂", common: ["Mild earache"], specific: ["Hearing loss", "Severe pain"] };
+
+        const selectedSystemId = localStorage.getItem('selectedSystem') || 'default';
+        const sysData = db[selectedSystemId] || db['default'];
+
+        // Load Header Badge
+        document.getElementById('sys-icon').innerText = sysData.icon;
+        document.getElementById('sys-name').innerText = sysData.name;
+
+        // Helper to generate cards
+        function createSymptomCard(sym) {
+            let card = document.createElement('div');
+            card.className = 'sym-card';
+            card.innerHTML = `<span class="sym-name">${sym}</span>`;
+            card.onclick = () => card.classList.toggle('selected');
+            return card;
+        }
+
+        // Populate Grids
+        const cg = document.getElementById('common-grid');
+        sysData.common.forEach(sym => cg.appendChild(createSymptomCard(sym)));
+
+        const sg = document.getElementById('specific-grid');
+        sysData.specific.forEach(sym => sg.appendChild(createSymptomCard(sym)));
+
+        function saveAndNext() {
+            let common = [];
+            document.querySelectorAll('#common-grid .sym-card.selected .sym-name').forEach(el => common.push(el.innerText));
+            
+            let specific = [];
+            document.querySelectorAll('#specific-grid .sym-card.selected .sym-name').forEach(el => specific.push(el.innerText));
+
+            if(common.length === 0 && specific.length === 0) {
+                alert("Please select at least one symptom");
+                return;
+            }
+
+            localStorage.setItem('commonSymptoms', JSON.stringify(common));
+            localStorage.setItem('specificSymptoms', JSON.stringify(specific));
+            // Remove the enriched key to keep storage clean
+            localStorage.removeItem('userSymptomsEnriched');
+            
+            window.location.href = 'symptom-step-3.html';
+        }
+    </script>
+    </script>
+</body>
+</html>

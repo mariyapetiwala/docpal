@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOS Emergency - DocPal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../dashboard.css">
+    <style>
+        body {
+            background: #f4f7fe;
+            font-family: 'Inter', sans-serif;
+            margin: 0; padding: 0; min-height: 100vh;
+        }
+
+        .top-nav {
+            display: flex; align-items: center; gap: 16px;
+            padding: 20px 30px;
+        }
+        .top-nav button {
+            background: none; border: none; color: #64748b;
+            font-weight: 600; font-size: 1rem; cursor: pointer;
+            display: flex; align-items: center; gap: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+        .top-nav button:hover { color: #1e293b; }
+
+        .page-container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 0 24px 60px;
+        }
+
+        /* Header Section */
+        .header-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header-section h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #1e293b;
+            margin: 0 0 8px;
+        }
+        .header-section p {
+            color: #64748b;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        /* SOS Big Button */
+        .sos-trigger-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white; border: none;
+            padding: 24px;
+            border-radius: 18px;
+            font-size: 1.4rem; font-weight: 900;
+            cursor: pointer; font-family: 'Inter', sans-serif;
+            display: flex; align-items: center; justify-content: center; gap: 14px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 30px rgba(239,68,68,0.45);
+            transition: transform 0.15s, box-shadow 0.15s;
+            letter-spacing: 0.5px;
+        }
+        .sos-trigger-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 40px rgba(239,68,68,0.6);
+        }
+
+        /* Setup Section */
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 16px;
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        .contact-card {
+            background: white;
+            border-radius: 18px;
+            padding: 24px 28px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            border: 1px solid #f1f5f9;
+        }
+
+        .contact-card-header {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 18px;
+        }
+        .contact-num {
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            background: #fef2f2;
+            color: #ef4444;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.95rem;
+        }
+        .contact-card-header span {
+            font-size: 1rem; font-weight: 700; color: #1e293b;
+        }
+        .badge {
+            margin-left: auto;
+            font-size: 0.75rem; font-weight: 700;
+            padding: 4px 10px; border-radius: 20px;
+        }
+        .badge-req { background: #fee2e2; color: #ef4444; }
+        .badge-opt { background: #f1f5f9; color: #64748b; }
+
+        .field-group { margin-bottom: 16px; }
+        .field-group:last-child { margin-bottom: 0; }
+        .field-group label {
+            display: block; font-size: 0.85rem; font-weight: 700;
+            color: #475569; margin-bottom: 8px;
+        }
+        .field-group input {
+            width: 100%; padding: 12px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.95rem; font-family: 'Inter', sans-serif;
+            box-sizing: border-box; background: #f8fafc;
+        }
+        .field-group input:focus {
+            outline: none; border-color: #ef4444; background: white;
+            box-shadow: 0 0 0 3px rgba(239,68,68,0.1);
+        }
+
+        /* Save Button */
+        .save-btn {
+            width: 100%;
+            background: #1e293b;
+            color: white; border: none;
+            padding: 16px; border-radius: 12px;
+            font-size: 1.05rem; font-weight: 800;
+            cursor: pointer; font-family: 'Inter', sans-serif;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            margin-bottom: 40px;
+            transition: background 0.2s;
+        }
+        .save-btn:hover { background: #0f172a; }
+
+        /* Empty State for Display List */
+        .empty-state {
+            text-align: center; padding: 40px 30px;
+            background: white; border-radius: 18px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            border: 1px solid #f1f5f9;
+        }
+        .empty-state i { font-size: 2.5rem; color: #cbd5e1; margin-bottom: 16px; display: block; }
+        .empty-state h3 { color: #1e293b; margin-bottom: 8px; font-weight: 700; }
+        .empty-state p  { color: #64748b; margin: 0; font-size: 0.95rem; }
+
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <button onclick="window.location.href='../patient_dashboard.html'">
+            <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+        </button>
+    </div>
+
+    <div class="page-container">
+
+        <!-- 1. Header -->
+        <div class="header-section">
+            <h1>SOS Emergency</h1>
+            <p>Alert your emergency contacts instantly</p>
+        </div>
+
+        <!-- 2. Button -->
+        <button class="sos-trigger-btn">
+            🚨 SEND SOS ALERT
+        </button>
+
+        <!-- 3. Contact Form -->
+        <div class="section-title">
+            <i class="fa-solid fa-user-plus"></i> Setup Contacts
+        </div>
+
+        <!-- Contact 1 -->
+        <div class="contact-card">
+            <div class="contact-card-header">
+                <div class="contact-num">1</div>
+                <span>Contact 1</span>
+                <span class="badge badge-req">Required</span>
+            </div>
+            <div class="field-group">
+                <label>Full Name</label>
+                <input type="text" id="name1" placeholder="Enter full name">
+            </div>
+            <div class="field-group">
+                <label>Phone Number</label>
+                <input type="text" id="phone1" placeholder="Enter phone number">
+            </div>
+        </div>
+
+        <!-- Contact 2 -->
+        <div class="contact-card">
+            <div class="contact-card-header">
+                <div class="contact-num">2</div>
+                <span>Contact 2</span>
+                <span class="badge badge-opt">Optional</span>
+            </div>
+            <div class="field-group">
+                <label>Full Name</label>
+                <input type="text" id="name2" placeholder="Enter full name">
+            </div>
+            <div class="field-group">
+                <label>Phone Number</label>
+                <input type="text" id="phone2" placeholder="Enter phone number">
+            </div>
+        </div>
+
+        <!-- Contact 3 -->
+        <div class="contact-card">
+            <div class="contact-card-header">
+                <div class="contact-num">3</div>
+                <span>Contact 3</span>
+                <span class="badge badge-opt">Optional</span>
+            </div>
+            <div class="field-group">
+                <label>Full Name</label>
+                <input type="text" id="name3" placeholder="Enter full name">
+            </div>
+            <div class="field-group">
+                <label>Phone Number</label>
+                <input type="text" id="phone3" placeholder="Enter phone number">
+            </div>
+        </div>
+
+        <!-- 4. Save Button -->
+        <button class="save-btn" id="saveBtn">
+            <i class="fa-solid fa-floppy-disk"></i> Save Emergency Contacts
+        </button>
+
+        <!-- 5. Section Below (Contacts List) -->
+        <div class="section-title">
+            <i class="fa-solid fa-address-book"></i> Your Emergency Contacts
+        </div>
+        
+        <div id="contactsDisplay">
+            <div class="empty-state">
+                <i class="fa-regular fa-address-card"></i>
+                <h3>No contacts saved</h3>
+                <p>Please setup your emergency contacts above.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ── Determine patient userId from localStorage (set at login) ──
+        const SOS_USER_ID = parseInt(localStorage.getItem('patientId') || localStorage.getItem('userId') || '0');
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadContacts();
+
+            document.getElementById('saveBtn').addEventListener('click', async () => {
+                const name1  = document.getElementById('name1').value.trim();
+                const phone1 = document.getElementById('phone1').value.trim();
+                const name2  = document.getElementById('name2').value.trim();
+                const phone2 = document.getElementById('phone2').value.trim();
+                const name3  = document.getElementById('name3').value.trim();
+                const phone3 = document.getElementById('phone3').value.trim();
+
+                if (!name1 || !phone1) {
+                    alert("Contact 1 Name and Phone Number are required.");
+                    return;
+                }
+
+                // Build contacts array (skip blank optional entries)
+                const contacts = [];
+                contacts.push({ name: name1, phone: phone1 });
+                if (name2 && phone2) contacts.push({ name: name2, phone: phone2 });
+                if (name3 && phone3) contacts.push({ name: name3, phone: phone3 });
+
+                // Update button state
+                const btn = document.getElementById('saveBtn');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+
+                const payload = { userId: SOS_USER_ID, contacts: contacts };
+                console.log('[SOS] Sending payload:', payload);
+
+                try {
+                    const response = await fetch(
+                        "http://localhost/docpal/backend/save_sos_contacts.php",
+                        {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(payload)
+                        }
+                    );
+
+                    console.log('[SOS] HTTP status:', response.status);
+
+                    // Guard against HTML error pages (PHP fatal errors, 404s)
+                    const contentType = response.headers.get('content-type') || '';
+                    if (!contentType.includes('application/json')) {
+                        const raw = await response.text();
+                        console.error('[SOS] Non-JSON response:', raw);
+                        alert('Server error: received unexpected response.\nCheck XAMPP is running and PHP file exists.');
+                        return;
+                    }
+
+                    const data = await response.json();
+                    console.log('[SOS] Save response:', data);
+
+                    if (data.status === 'success') {
+                        btn.innerHTML = '<i class="fa-solid fa-check"></i> Saved!';
+                        btn.style.background = '#16a34a';
+                        setTimeout(() => {
+                            btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Emergency Contacts';
+                            btn.style.background = '';
+                            btn.disabled = false;
+                        }, 2000);
+                        loadContacts();
+                    } else {
+                        alert('Error: ' + (data.message || 'Failed to save contacts.'));
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Emergency Contacts';
+                    }
+
+                } catch (err) {
+                    console.error('[SOS] Fetch error:', err);
+                    alert('Network / server error.\n\nPlease check:\n• XAMPP Apache is running\n• URL: http://localhost/docpal/');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Emergency Contacts';
+                }
+            });
+        });
+
+        async function loadContacts() {
+            const display = document.getElementById('contactsDisplay');
+            display.innerHTML = `<div class="empty-state"><i class="fa-solid fa-spinner fa-spin" style="color:#94a3b8;"></i><p style="color:#94a3b8; margin-top:10px;">Loading contacts...</p></div>`;
+
+            console.log('[SOS] Loading contacts for userId:', SOS_USER_ID);
+
+            try {
+                const response = await fetch(
+                    `http://localhost/docpal/backend/get_sos_contacts.php?userId=${SOS_USER_ID}`
+                );
+
+                console.log('[SOS] Load HTTP status:', response.status);
+
+                const contentType = response.headers.get('content-type') || '';
+                if (!contentType.includes('application/json')) {
+                    const raw = await response.text();
+                    console.error('[SOS] Non-JSON load response:', raw);
+                    throw new Error('Non-JSON response from server');
+                }
+
+                const data = await response.json();
+                console.log('[SOS] Load response:', data);
+
+                // Support both 'data' and 'contacts' keys
+                const contacts = data.data || data.contacts || [];
+
+                if (data.status === 'success' && contacts.length > 0) {
+                    let html = '';
+                    contacts.forEach((c) => {
+                        html += `
+                        <div style="background: white; border-radius: 16px; padding: 22px 26px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); border: 1px solid #f1f5f9; display: flex; align-items: center; gap: 18px;">
+                            <div style="flex: 1;">
+                                <h4 style="font-size: 1rem; font-weight: 800; color: #1e293b; margin: 0 0 3px 0;">${c.name}</h4>
+                                <p style="font-size: 0.9rem; color: #64748b; font-weight: 500; margin: 0;">${c.phone}</p>
+                            </div>
+                            <div style="display: flex; gap: 10px; flex-shrink: 0;">
+                                <button onclick="call('${c.phone}')" style="display:inline-flex; align-items:center; gap:6px; background:#ef4444; color:white; padding:10px 18px; border-radius:10px; font-weight:700; font-size:0.9rem; border:none; cursor:pointer; font-family:inherit;">📞 Call</button>
+                                <button onclick="sendMsg('${c.phone}')" style="display:inline-flex; align-items:center; gap:6px; background:#f1f5f9; color:#1e293b; padding:10px 18px; border-radius:10px; font-weight:700; font-size:0.9rem; border:none; cursor:pointer; font-family:inherit;">💬 Message</button>
+                            </div>
+                        </div>`;
+                    });
+                    display.innerHTML = html;
+                } else {
+                    display.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fa-regular fa-address-card"></i>
+                            <h3>No contacts saved</h3>
+                            <p>Please setup your emergency contacts above.</p>
+                        </div>`;
+                }
+
+            } catch (err) {
+                console.error('[SOS] Load error:', err);
+                display.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-regular fa-address-card"></i>
+                        <h3>Could not load contacts</h3>
+                        <p>XAMPP may not be running, or PHP file is missing.</p>
+                    </div>`;
+            }
+        }
+
+        function call(number) {
+            if (/Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+                window.location.href = "tel:" + number;
+            } else {
+                alert("This feature works only on mobile");
+            }
+        }
+
+        function sendMsg(number) {
+            const msg = "Emergency! Please help.";
+            if (/Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+                window.location.href = "sms:" + number + "?body=" + encodeURIComponent(msg);
+            } else {
+                alert("This feature works only on mobile devices.");
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotional Health Tracker - DocPal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .ht-screen {
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        .ht-screen.active {
+            display: block;
+        }
+        .chat-bubble {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            animation: bubblePop 0.3s ease-out;
+        }
+        .bubble-user {
+            background: #dbeafe;
+            color: #1e3a8a;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        .bubble-ai {
+            background: #f1f5f9;
+            color: #1e293b;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+        @keyframes bubblePop {
+            from { opacity: 0; transform: scale(0.9); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+        /* Quick Actions Styling */
+        .quick-action-btn {
+            display: inline-block;
+            background: white;
+            border: 1.5px solid #e2e8f0;
+            color: #475569;
+            padding: 8px 16px;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            margin-right: 8px;
+        }
+        .quick-action-btn:hover {
+            border-color: #7c3aed;
+            color: #7c3aed;
+            background: #f5f3ff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left" onclick="window.location.href='../index.html'" style="cursor:pointer;">
+            <div class="nav-logo-icon">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+            <span class="nav-title">DocPal</span>
+        </div>
+        <div class="nav-right">
+            <button class="logout-btn" onclick="window.location.href='../patient_dashboard.html'">
+                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+            </button>
+        </div>
+    </nav>
+
+    <!-- HEADER SECTION -->
+    <header class="header">
+        <h1 class="header-title">Emotional Health Tracker</h1>
+        <p class="header-subtitle">Monitor and improve your mental wellbeing</p>
+    </header>
+
+    <!-- MAIN INTERFACE -->
+    <section class="container" style="max-width: 900px; margin: 0 auto;">
+
+        <div style="background:white; border-radius:20px; box-shadow:0 8px 30px rgba(0,0,0,0.08); overflow:hidden;">
+
+            <!-- Module Header -->
+            <div style="background:linear-gradient(135deg,#7c3aed,#a855f7); padding:1.5rem 2rem; color:white;">
+                <div style="font-size:1.4rem; font-weight:800; display:flex; align-items:center; gap:10px;">
+                    <i class="fa-solid fa-brain"></i> Daily Assessment
+                </div>
+                <div style="font-size:0.95rem; opacity:0.9; margin-top:6px;">Track your weekly emotional wellbeing</div>
+            </div>
+
+            <div style="padding:2.5rem 2rem;">
+
+                <!-- ==================== SCREEN 1: START ==================== -->
+                <div id="screen-start" class="ht-screen active" style="text-align: center; padding: 3rem 1rem;">
+                    <div style="font-size: 3.5rem; color: #a855f7; margin-bottom: 20px;"><i class="fa-solid fa-bed-pulse"></i></div>
+                    <h2 style="font-size: 2.2rem; color: #1e293b; margin-bottom: 10px; font-weight: 800;">Emotional Health Check</h2>
+                    <p style="color: #64748b; font-size: 1.1rem; margin-bottom: 40px; max-width: 500px; margin-left: auto; margin-right: auto;">Take a few minutes to complete this short step-by-step evaluation of your week to visualize your emotional progression.</p>
+                    <button type="button" class="gradient-btn" onclick="goToStep('q1')" style="margin: 0 auto; display: inline-flex; float: none; font-size: 1.15rem; padding: 18px 40px;">Begin Assessment <i class="fa-solid fa-arrow-right" style="margin-left: 10px;"></i></button>
+                </div>
+
+                <!-- ==================== SCREEN 2: Q1 - Q5 ==================== -->
+                <div id="screen-q1" class="ht-screen">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                        <div style="font-size:1.4rem; font-weight:800; color:#1f2a44;">
+                            Step 1 of 2
+                        </div>
+                        <div style="color:#94a3b8; font-weight:600;"><i class="fa-regular fa-clock"></i> 2 mins left</div>
+                    </div>
+                    
+                    <form id="ht-form">
+                        <div id="ht-questions-part1"></div>
+                        
+                        <div style="border-top:1px solid #f1f5f9; padding-top:20px; display: flex; justify-content: space-between; align-items:center;">
+                            <span style="color:#64748b; font-size:0.9rem;">Questions 1 — 5</span>
+                            <button type="button" class="btn-solid" onclick="validateAndGo('q2', 1)">Next Step <i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                </div>
+
+                <!-- ==================== SCREEN 3: Q6 - Q10 ==================== -->
+                <div id="screen-q2" class="ht-screen">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                        <div style="font-size:1.4rem; font-weight:800; color:#1f2a44;">
+                            Step 2 of 2
+                        </div>
+                        <div style="color:#94a3b8; font-weight:600;"><i class="fa-regular fa-clock"></i> 1 min left</div>
+                    </div>
+
+                    <div id="ht-questions-part2"></div>
+                    
+                    <div id="ht-error" style="display:none; color:#dc2626; background:#fee2e2; border-radius:10px; padding:1.2rem 1.5rem; margin-bottom:1.5rem; font-size:1rem; font-weight:600;">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Please carefully answer the remaining questions above.
+                    </div>
+                    
+                    <div style="border-top:1px solid #f1f5f9; padding-top:20px; display: flex; justify-content: space-between; align-items:center;">
+                        <button type="button" class="btn-outline" onclick="goToStep('q1')"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                        <button type="submit" id="ht-submit" class="gradient-btn" style="float:none;">
+                            <i class="fa-solid fa-paper-plane"></i> Finalize & Submit
+                        </button>
+                    </div>
+                    </form>
+                </div>
+
+                <!-- ==================== SCREEN 4: RESULTS ==================== -->
+                <div id="screen-result" class="ht-screen">
+                    <!-- EMERGENCY SUPPORT CARD -->
+                    <div id="ht-emergency-support" style="display:none; background:#f0f9ff; border:2px solid #bae6fd; border-radius:18px; padding:1.8rem; margin-bottom:2rem; align-items:center; gap:20px; box-shadow:0 10px 25px rgba(0,0,0,0.05); animation:pulse-glow 3s infinite;">
+                        <div style="width:55px; height:55px; border-radius:50%; background:#e0f2fe; display:flex; align-items:center; justify-content:center; font-size:1.6rem; color:#0369a1; flex-shrink:0;">
+                            <i class="fa-solid fa-hand-holding-heart"></i>
+                        </div>
+                        <div style="flex:1;">
+                            <div style="font-weight:900; color:#0c4a6e; font-size:1.15rem; margin-bottom:4px;">You might be experiencing high emotional distress.</div>
+                            <div style="font-size:0.95rem; color:#075985; margin-bottom:12px; font-weight:500;">Please remember that you don't have to go through this alone. Immediate support is available.</div>
+                            <div style="display:flex; flex-wrap:wrap; gap:12px;">
+                                <a href="tel:988" style="background:#0369a1; color:white; border:none; padding:10px 20px; border-radius:10px; font-weight:800; cursor:pointer; font-size:0.9rem; text-decoration:none; display:inline-flex; align-items:center; gap:8px;">
+                                    <i class="fa-solid fa-phone-volume"></i> Call Helpline (988)
+                                </a>
+                                <button onclick="window.location.href='sos.html'" style="background:#0284c7; color:white; border:none; padding:10px 20px; border-radius:10px; font-weight:800; cursor:pointer; font-size:0.9rem; display:inline-flex; align-items:center; gap:8px;">
+                                    <i class="fa-solid fa-bell"></i> Trigger SOS
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="text-align:center; padding-bottom: 2rem;">
+                        <i class="fa-solid fa-chart-pie" style="font-size:4rem; color:#7c3aed; margin-bottom:15px;"></i>
+                        <h2 style="font-size:2rem; font-weight:800;">Your Health Analytics</h2>
+                        <p style="color:#64748b;">Daily evaluated metrics based on your answers.</p>
+                    </div>
+
+                    <!-- STATS ROW (today / this week / last week) -->
+                    <div id="ht-stats" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:1rem; margin-bottom:1.5rem;">
+                        <div style="background:#f5f3ff; border-radius:14px; padding:1.5rem; text-align:center;">
+                            <div style="font-size:0.8rem; font-weight:600; color:#7c3aed; text-transform:uppercase; letter-spacing:0.5px;">Today</div>
+                            <div id="ht-today" style="font-size:2.5rem; font-weight:900; color:#7c3aed; margin:8px 0;">—</div>
+                            <div style="font-size:0.8rem; color:#a78bfa;">score</div>
+                        </div>
+                        <div style="background:#f0fdf4; border-radius:14px; padding:1.5rem; text-align:center;">
+                            <div style="font-size:0.8rem; font-weight:600; color:#16a34a; text-transform:uppercase; letter-spacing:0.5px;">This Week</div>
+                            <div id="ht-curr-avg" style="font-size:2.5rem; font-weight:900; color:#16a34a; margin:8px 0;">—</div>
+                            <div style="font-size:0.8rem; color:#86efac;">avg</div>
+                        </div>
+                        <div style="background:#f8fafc; border-radius:14px; padding:1.5rem; text-align:center;">
+                            <div style="font-size:0.8rem; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:0.5px;">Last Week</div>
+                            <div id="ht-prev-avg" style="font-size:2.5rem; font-weight:900; color:#64748b; margin:8px 0;">—</div>
+                            <div style="font-size:0.8rem; color:#94a3b8;">avg</div>
+                        </div>
+                    </div>
+
+                    <!-- MOOD LABEL CARD -->
+                    <div id="ht-mood-card" style="display:none; border-radius:16px; padding:1.5rem 2rem; margin-bottom:1.5rem; text-align:center;">
+                        <div id="ht-mood-emoji" style="font-size:3rem; margin-bottom:10px;"></div>
+                        <div style="display:inline-block; background:rgba(255,255,255,0.4); padding:4px 12px; border-radius:99px; font-size:0.75rem; font-weight:800; text-transform:uppercase; margin-bottom:10px; letter-spacing:0.5px;"><i class="fa-solid fa-sparkles"></i> AI Insight</div>
+                        <div id="ht-mood-label" style="font-size:1.4rem; font-weight:900; margin-bottom:6px;"></div>
+                        <div id="ht-mood-msg" style="font-size:0.95rem; font-weight:500; opacity:0.85;"></div>
+                    </div>
+
+                    <!-- SMART DOCTOR SUGGESTION -->
+                    <div id="ht-doctor-suggestion" style="display:none; background: #fff7ed; border: 1.5px solid #fed7aa; border-radius:16px; padding:1.5rem; margin-bottom:1.5rem; display:flex; align-items:center; gap:16px;">
+                        <div style="width:50px; height:50px; border-radius:50%; background:#ffedd5; display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:#ea580c;">
+                            <i class="fa-solid fa-user-doctor"></i>
+                        </div>
+                        <div style="flex:1;">
+                            <div style="font-weight:800; color:#9a3412; font-size:1.05rem; margin-bottom:4px;">You may benefit from professional support</div>
+                            <div style="font-size:0.9rem; color:#c2410c; margin-bottom:10px;">Our AI detected a low score trend. Consider speaking with a **Psychologist** or **Counselor**.</div>
+                            <button onclick="window.location.href='appointment.html'" style="background:#ea580c; color:white; border:none; padding:8px 16px; border-radius:8px; font-weight:700; cursor:pointer; font-size:0.85rem;">
+                                <i class="fa-solid fa-calendar-check"></i> Consult Doctor
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- WEEKLY TREND CHART -->
+                    <div id="ht-chart-wrap" style="display:none; background:white; border:1.5px solid #f1f5f9; border-radius:16px; padding:1.5rem; margin-bottom:1.5rem; box-shadow:0 4px 12px rgba(0,0,0,0.03);">
+                        <div style="font-size:1rem; font-weight:800; color:#1e293b; margin-bottom:15px; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-chart-line" style="color:#7c3aed;"></i> Your Weekly Emotional Trend
+                        </div>
+                        <div style="height: 250px; width: 100%;">
+                            <canvas id="emotionTrendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- DAILY JOURNAL -->
+                    <div id="ht-journal-wrap" style="display:none; background:white; border:1.5px solid #f1f5f9; border-radius:16px; padding:1.5rem; margin-bottom:1.5rem; box-shadow:0 4px 12px rgba(0,0,0,0.03);">
+                        <div style="font-size:1rem; font-weight:800; color:#1e293b; margin-bottom:15px; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-pen-nib" style="color:#7c3aed;"></i> Daily Journal
+                        </div>
+                        <p style="color:#64748b; font-size:0.95rem; margin-bottom:12px;">Would you like to write how you feel today?</p>
+                        <textarea id="journal-input" placeholder="Start typing here..." style="width:100%; min-height:100px; padding:12px; border:1.5px solid #e2e8f0; border-radius:12px; font-family:'Inter',sans-serif; font-size:0.95rem; margin-bottom:12px; resize:vertical; outline:none; transition:border-color 0.2s;" onfocus="this.style.borderColor='#7c3aed'"></textarea>
+                        <button id="save-journal-btn" onclick="saveJournalEntry()" class="btn-solid" style="padding:10px 20px; font-size:0.9rem;">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Journal Entry
+                        </button>
+
+                        <!-- RECENT JOURNAL LIST -->
+                        <div id="recent-journals" style="margin-top:20px; border-top:1px solid #f1f5f9; padding-top:15px;">
+                            <div style="font-size:0.85rem; font-weight:700; color:#94a3b8; text-transform:uppercase; margin-bottom:10px;">Recent Entries</div>
+                            <div id="journal-list-container" style="display:flex; flex-direction:column; gap:10px;">
+                                <!-- entries map here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI ACTIVITY SUGGESTIONS -->
+                    <div id="ht-activities-wrap" style="display:none; margin-bottom:1.5rem;">
+                        <div style="font-size:1rem; font-weight:800; color:#1e293b; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-wand-magic-sparkles" style="color:#7c3aed;"></i> AI-Suggested Activities
+                        </div>
+                        <div id="ht-activities-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px;"></div>
+                    </div>
+
+                    <!-- PROGRESS BAR -->
+                    <div id="ht-progress-wrap" style="display:none; margin-bottom:1.5rem;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                            <span style="font-size:0.95rem; font-weight:600; color:#374151;">Emotional Score Trend</span>
+                            <span id="ht-prog-label" style="font-size:0.95rem; font-weight:700;">0%</span>
+                        </div>
+                        <div style="background:#e5e7eb; border-radius:999px; height:16px; overflow:hidden;">
+                            <div id="ht-prog-bar" style="height:100%; width:0%; border-radius:999px; transition:width 0.8s ease;"></div>
+                        </div>
+                    </div>
+
+                    <!-- TREND + BAND MESSAGES -->
+                    <div id="ht-trend-box" style="display:none; border-radius:12px; padding:1rem 1.5rem; margin-bottom:1rem; align-items:center; gap:12px; font-weight:600; font-size:1rem;">
+                        <i id="ht-trend-icon" class="fa-solid fa-circle-info"></i>
+                        <span id="ht-trend-text"></span>
+                    </div>
+                    <div id="ht-band-box" style="display:none; border-radius:12px; padding:1rem 1.5rem; margin-bottom:2rem; align-items:center; gap:12px; font-size:0.95rem;">
+                        <i id="ht-band-icon" class="fa-solid fa-heart-pulse"></i>
+                        <span id="ht-band-text"></span>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 30px; border-top: 1px solid #f1f5f9; padding-top: 25px;">
+                        <div id="retake-msg" style="display:none; color:#10b981; font-weight:700; margin-bottom:15px; font-size:1.1rem;"><i class="fa-solid fa-spinner fa-spin"></i> Starting new assessment...</div>
+                        <button type="button" class="btn-outline" onclick="retakeAssessment()" style="display: inline-flex; align-items: center; justify-content: center; margin: 0 auto;"><i class="fa-solid fa-rotate-left"></i> Retake Assessment</button>
+                    </div>
+                </div> <!-- /screen-result -->
+
+
+
+            </div>
+        </div>
+    </section>
+
+    <!-- LOGIC -->
+    <script>
+        // Auth Check (ENFORCED: Redirect to login if not logged in)
+        if (!localStorage.getItem("isLoggedIn")) {
+            window.location.href = "../login.html";
+        }
+
+        const userId = localStorage.getItem("userId");
+        const userName = localStorage.getItem("userName");
+        
+        const user = { 
+            id: userId, 
+            name: userName, 
+            role: "patient" 
+        };
+        const API_BASE = '../api';
+
+        // Wizard Routing
+        function retakeAssessment() {
+            const btn = document.querySelector('button[onclick="retakeAssessment()"]');
+            const msg = document.getElementById('retake-msg');
+            btn.style.display = 'none';
+            msg.style.display = 'block';
+
+            // Reset UI States
+            document.getElementById('ht-form').reset();
+            document.querySelectorAll('.rating-card').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.rating-options').forEach(o => delete o.dataset.answered);
+            document.querySelectorAll('.question-item').forEach(qi => qi.style.borderLeft = 'none');
+            
+            // Wait for brief animation
+            setTimeout(() => {
+                msg.style.display = 'none';
+                btn.style.display = 'inline-flex';
+                goToStep('start');
+            }, 1200);
+        }
+
+        function goToStep(step) {
+            document.querySelectorAll('.ht-screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + step).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Validate halfway step
+        function validateAndGo(targetStep, part) {
+            let allAnswered = true;
+            const qContainers = document.querySelectorAll(part === 1 ? '#ht-questions-part1 .rating-options' : '#ht-questions-part2 .rating-options');
+            
+            qContainers.forEach((container) => {
+                const val = container.dataset.answered;
+                if (!val) {
+                    allAnswered = false;
+                    container.closest('.question-item').style.borderLeft = '4px solid #eb5757';
+                } else {
+                    container.closest('.question-item').style.borderLeft = 'none';
+                }
+            });
+
+            if(!allAnswered) {
+                alert("Please answer all questions before advancing to the next step.");
+                return;
+            }
+            goToStep(targetStep);
+        }
+
+        // Assessment Logic
+        const questions = [
+            "How do you feel today?",
+            "How well did you sleep last night?",
+            "How stressed do you feel?",
+            "How often do you feel anxious?",
+            "How is your energy level?",
+            "How motivated do you feel?",
+            "How often do you feel sad?",
+            "How well can you focus?",
+            "How socially connected do you feel?",
+            "How satisfied are you with your day?"
+        ];
+
+        const ratings = [
+            { val: 1, text: "Very Poor", icon: "fa-face-frown-open" },
+            { val: 2, text: "Poor", icon: "fa-face-frown" },
+            { val: 3, text: "Neutral", icon: "fa-face-meh" },
+            { val: 4, text: "Good", icon: "fa-face-smile" },
+            { val: 5, text: "Excellent", icon: "fa-face-laugh-beam" }
+        ];
+
+        function initAssessment() {
+            const part1 = document.getElementById('ht-questions-part1');
+            const part2 = document.getElementById('ht-questions-part2');
+            part1.innerHTML = '';
+            part2.innerHTML = '';
+
+            questions.forEach((q, i) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-item';
+                questionDiv.innerHTML = `
+                    <div class="question-text">${i + 1}. ${q}</div>
+                    <div class="rating-options" data-question="q${i + 1}">
+                        ${ratings.map(r => `
+                            <div class="rating-card" data-value="${r.val}" onclick="selectRating(this)">
+                                <i class="fa-regular ${r.icon}"></i>
+                                <span>${r.text}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                if (i < 5) {
+                    part1.appendChild(questionDiv);
+                } else {
+                    part2.appendChild(questionDiv);
+                }
+            });
+        }
+
+        window.selectRating = function(element) {
+            const parent = element.parentElement;
+            parent.querySelectorAll('.rating-card').forEach(c => c.classList.remove('active'));
+            element.classList.add('active');
+            parent.dataset.answered = element.dataset.value;
+            // Clean error style up instantly
+            parent.closest('.question-item').style.borderLeft = 'none';
+        }
+
+        // Trend / band colour config
+        const TREND_STYLES = {
+            improving: { bg: '#dcfce7', color: '#16a34a', icon: 'fa-arrow-trend-up' },
+            declining:  { bg: '#fee2e2', color: '#dc2626', icon: 'fa-arrow-trend-down' },
+            stable:    { bg: '#fef9c3', color: '#ca8a04', icon: 'fa-equals' },
+            first_week:{ bg: '#dbeafe', color: '#2563eb', icon: 'fa-flag' },
+            no_data:   { bg: '#f1f5f9', color: '#64748b', icon: 'fa-circle-info' }
+        };
+        const BAND_STYLES = {
+            good: { bg: '#dcfce7', color: '#16a34a', icon: 'fa-heart-circle-check' },
+            moderate:  { bg: '#fef9c3', color: '#ca8a04', icon: 'fa-heart-pulse' },
+            low:       { bg: '#fee2e2', color: '#dc2626', icon: 'fa-heart-crack' },
+            none:      { bg: '#f1f5f9', color: '#64748b', icon: 'fa-heart' }
+        };
+
+        async function loadWeeklyAnalysis() {
+            try {
+                const res  = await fetch(`${API_BASE}/get-emotion.php?userId=${user.id}`);
+                const json = await res.json();
+                if (json.status !== 'success') return;
+                
+                renderWeeklyAnalysis(json);
+
+                // Auto-route to results if they already have a score today
+                if (json.todayScore !== null) {
+                    goToStep('result');
+                } else {
+                    goToStep('start');
+                }
+            } catch (e) {
+                console.warn('Could not load weekly analysis:', e);
+                goToStep('start');
+            }
+        }
+
+        function renderWeeklyAnalysis(data) {
+            const tStyle = TREND_STYLES[data.trend] || TREND_STYLES.no_data;
+            const bStyle = BAND_STYLES[data.band] || BAND_STYLES.none;
+
+            document.getElementById('ht-today').innerText     = data.todayScore !== null ? data.todayScore + '%' : '—';
+            document.getElementById('ht-curr-avg').innerText  = data.currentAvg !== null ? data.currentAvg + '%' : '—';
+            document.getElementById('ht-prev-avg').innerText  = data.previousAvg !== null ? data.previousAvg + '%' : '—';
+
+            // ── MOOD LABEL CARD ──────────────────────────────────────────
+            const moodCard = document.getElementById('ht-mood-card');
+            if (data.todayScore !== null) {
+                const score = data.todayScore;
+                let mood;
+                if (score < 50) {
+                    mood = {
+                        emoji: '😔',
+                        label: 'Stressed',
+                        msg: 'Your responses indicate stress. Try reducing workload and take breaks.',
+                        bg: '#fef2f2', color: '#b91c1c', border: '#fecaca'
+                    };
+                } else if (score < 75) {
+                    mood = {
+                        emoji: '😐',
+                        label: 'Neutral',
+                        msg: "You are doing okay. Maintain balance and self-care.",
+                        bg: '#fefce8', color: '#92400e', border: '#fde68a'
+                    };
+                } else {
+                    mood = {
+                        emoji: '😊',
+                        label: 'Happy',
+                        msg: "You are in a positive state. Keep up your healthy routine.",
+                        bg: '#f0fdf4', color: '#15803d', border: '#bbf7d0'
+                    };
+                }
+                moodCard.style.display  = 'block';
+                moodCard.style.background   = mood.bg;
+                moodCard.style.color        = mood.color;
+                moodCard.style.border       = `1.5px solid ${mood.border}`;
+                document.getElementById('ht-mood-emoji').innerText = mood.emoji;
+                document.getElementById('ht-mood-label').innerText = mood.label;
+                document.getElementById('ht-mood-msg').innerText   = mood.msg;
+            } else {
+                moodCard.style.display = 'none';
+            }
+
+            // ── SMART DOCTOR SUGGESTION ───────────────────────────────────
+            const docSug = document.getElementById('ht-doctor-suggestion');
+            if (data.currentEntries && data.currentEntries.length >= 3) {
+                // Check last 3 entries for score < 50
+                const last3 = data.currentEntries.slice(-3);
+                const allLow = last3.every(e => e.score < 50);
+                docSug.style.display = allLow ? 'flex' : 'none';
+            } else {
+                docSug.style.display = 'none';
+            }
+
+            // ── WEEKLY TREND CHART ───────────────────────────────────────
+            const chartWrap = document.getElementById('ht-chart-wrap');
+            if (data.currentEntries && data.currentEntries.length > 0) {
+                chartWrap.style.display = 'block';
+                renderTrendChart(data.currentEntries);
+            } else {
+                chartWrap.style.display = 'none';
+            }
+
+            // ── DAILY JOURNAL ─────────────────────────────────────────────
+            const journalWrap = document.getElementById('ht-journal-wrap');
+            if (data.todayScore !== null) {
+                journalWrap.style.display = 'block';
+                loadRecentJournals();
+            } else {
+                journalWrap.style.display = 'none';
+            }
+
+            // ── EMERGENCY SUPPORT TRIGGER ─────────────────────────────────
+            const emergencySupport = document.getElementById('ht-emergency-support');
+            if (data.todayScore !== null && data.todayScore < 30) {
+                emergencySupport.style.display = 'flex';
+            } else {
+                emergencySupport.style.display = 'none';
+            }
+            // ─────────────────────────────────────────────────────────────
+
+            // ── AI ACTIVITY SUGGESTIONS ───────────────────────────────────
+            const ACTIVITIES = {
+                low: [
+                    { icon: 'fa-wind',          title: 'Deep breathing exercise', desc: '5 minutes of guided box breathing to calm your nervous system.' },
+                    { icon: 'fa-comments',       title: 'Talk to a friend',    desc: 'Reach out to someone you trust. A short chat can lift your mood.' },
+                    { icon: 'fa-music',          title: 'Listen to calming music', desc: 'Put on a soft playlist. Music directly reduces cortisol levels.' }
+                ],
+                moderate: [
+                    { icon: 'fa-person-walking', title: 'Go for a short walk',  desc: 'A 10-minute walk outside boosts serotonin and clears your mind.' },
+                    { icon: 'fa-dumbbell',       title: 'Light exercise',      desc: 'Simple stretches or yoga can re-energise your body and mood.' },
+                    { icon: 'fa-book-open',      title: 'Journaling',          desc: 'Write 3 things on your mind today. Clarity reduces stress.' }
+                ],
+                good: [
+                    { icon: 'fa-heart',          title: 'Gratitude journaling', desc: 'List 3 things you are grateful for to amplify your good mood.' },
+                    { icon: 'fa-spa',            title: 'Meditation',          desc: 'A short 10-minute session to deepen focus and inner peace.' },
+                    { icon: 'fa-calendar-check', title: 'Maintain routine',    desc: 'Consistency is key. Plan tomorrow to keep the momentum going.' }
+                ]
+            };
+
+            const actsWrap = document.getElementById('ht-activities-wrap');
+            const actsGrid = document.getElementById('ht-activities-grid');
+            if (data.todayScore !== null) {
+                const s = data.todayScore;
+                const key = s < 50 ? 'low' : s < 75 ? 'moderate' : 'good';
+                const acts = ACTIVITIES[key];
+                const accentColor = key === 'low' ? '#dc2626' : key === 'moderate' ? '#ca8a04' : '#16a34a';
+                const accentBg    = key === 'low' ? '#fef2f2' : key === 'moderate' ? '#fefce8' : '#f0fdf4';
+                const accentBorder= key === 'low' ? '#fecaca' : key === 'moderate' ? '#fde68a' : '#bbf7d0';
+
+                actsGrid.innerHTML = acts.map(a => `
+                    <div style="background:white; border:1.5px solid #f1f5f9; border-radius:14px; padding:20px 18px; display:flex; flex-direction:column; gap:10px; box-shadow:0 2px 8px rgba(0,0,0,0.04); transition:transform 0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
+                        <div style="width:44px; height:44px; border-radius:12px; background:${accentBg}; border:1px solid ${accentBorder}; display:flex; align-items:center; justify-content:center; font-size:1.2rem; color:${accentColor};">
+                            <i class="fa-solid ${a.icon}"></i>
+                        </div>
+                        <div style="font-size:1rem; font-weight:800; color:#1e293b;">${a.title}</div>
+                        <div style="font-size:0.85rem; color:#64748b; line-height:1.5; flex:1;">${a.desc}</div>
+                        <button onclick="startActivity('${a.title}')" style="margin-top:4px; padding:9px 14px; border-radius:9px; border:none; background:${accentColor}; color:white; font-size:0.85rem; font-weight:700; cursor:pointer; font-family:'Inter',sans-serif; display:flex; align-items:center; justify-content:center; gap:6px;">
+                            <i class="fa-solid fa-play"></i> Start Activity
+                        </button>
+                    </div>
+                `).join('');
+                actsWrap.style.display = 'block';
+            } else {
+                actsWrap.style.display = 'none';
+            }
+            // ─────────────────────────────────────────────────────────────
+
+            const progWrap = document.getElementById('ht-progress-wrap');
+            if (data.todayScore !== null) {
+                progWrap.style.display = 'block';
+                document.getElementById('ht-prog-label').innerText = data.todayScore + '%';
+                setTimeout(() => {
+                    const bar = document.getElementById('ht-prog-bar');
+                    if (bar) {
+                        bar.style.width = data.todayScore + '%';
+                        bar.style.backgroundColor = bStyle.color;
+                    }
+                }, 100);
+            } else {
+                progWrap.style.display = 'none';
+            }
+
+            const tBox = document.getElementById('ht-trend-box');
+            tBox.style.display = 'flex';
+            tBox.style.background = tStyle.bg;
+            tBox.style.color      = tStyle.color;
+            document.getElementById('ht-trend-icon').className = `fa-solid ${tStyle.icon}`;
+            document.getElementById('ht-trend-text').innerText = data.trendMessage;
+
+            const bBox = document.getElementById('ht-band-box');
+            bBox.style.display = 'flex';
+            bBox.style.background = bStyle.bg;
+            bBox.style.color      = bStyle.color;
+            document.getElementById('ht-band-icon').className = `fa-solid ${bStyle.icon}`;
+            document.getElementById('ht-band-text').innerText = data.bandMessage;
+        }
+
+        const assessmentForm = document.getElementById('ht-form');
+        assessmentForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errorDiv  = document.getElementById('ht-error');
+            const data = { userId: user.id };
+            let allAnswered = true;
+
+            // Strict check on part 2 forms before continuing logic
+            document.querySelectorAll('#ht-questions-part2 .rating-options').forEach((container) => {
+                const val = container.dataset.answered;
+                if (!val) {
+                    allAnswered = false;
+                    container.closest('.question-item').style.borderLeft = '4px solid #eb5757';
+                }
+            });
+
+            if (!allAnswered) {
+                errorDiv.style.display = 'block';
+                return;
+            }
+            errorDiv.style.display = 'none';
+
+            // Gather all
+            document.querySelectorAll('.rating-options').forEach((container, i) => {
+                const score = parseInt(container.dataset.answered);
+                data[`q${i+1}`] = score;
+            });
+
+            const submitBtn = document.getElementById('ht-submit');
+            submitBtn.disabled  = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+
+            try {
+                const res  = await fetch(`${API_BASE}/submit_emotional_health.php`, {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify(data)
+                });
+
+                let json;
+                const ct = res.headers.get('content-type');
+                if (ct && ct.includes('application/json')) {
+                    json = await res.json();
+                } else {
+                    throw new Error(await res.text());
+                }
+
+                if (json.status === 'success') {
+                    assessmentForm.reset();
+                    // Load analytics globally and automatically route to success!
+                    await loadWeeklyAnalysis();
+                    goToStep('result');
+                } else {
+                    throw new Error(json.message || 'Submission failed.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Error: ' + err.message);
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled  = false;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Finalize & Submit';
+                }
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initAssessment();
+            loadWeeklyAnalysis(); 
+        });
+
+        // ── START ACTIVITY HANDLER ─────────────────────────────────────
+        const ACTIVITY_DETAILS = {
+            'Deep Breathing': {
+                steps: 'Inhale for 4 seconds → Hold for 4 seconds → Exhale for 4 seconds. Repeat 5 times.',
+                link: 'https://www.youtube.com/results?search_query=box+breathing+exercise'
+            },
+            'Talk to a Friend': {
+                steps: 'Open your contacts and call or message someone you trust. Share how you are feeling today.',
+                link: null
+            },
+            'Calming Music': {
+                steps: 'Put on headphones and play a calming playlist for 10 minutes. Close your eyes and breathe slowly.',
+                link: 'https://www.youtube.com/results?search_query=calming+relaxing+music'
+            },
+            'Short Walk': {
+                steps: 'Step outside for 10 minutes. Focus on your surroundings, breathe fresh air, leave your phone behind.',
+                link: null
+            },
+            'Light Exercise': {
+                steps: 'Do 10 shoulder rolls, 10 neck stretches, and 5 minutes of light yoga or stretching.',
+                link: 'https://www.youtube.com/results?search_query=light+stretching+yoga+beginner'
+            },
+            'Journaling': {
+                steps: 'Open a notebook or notes app. Write 3 things on your mind right now without judgment.',
+                link: null
+            },
+            'Gratitude Journal': {
+                steps: 'Write down 3 specific things you are grateful for today and WHY each one matters to you.',
+                link: null
+            },
+            'Meditation': {
+                steps: 'Find a quiet spot, sit comfortably, close your eyes and follow your breath for 10 minutes.',
+                link: 'https://www.youtube.com/results?search_query=10+minute+guided+meditation'
+            },
+            'Maintain Routine': {
+                steps: 'Open your calendar or planner. Schedule tomorrow with at least 3 healthy habits you want to keep.',
+                link: null
+            }
+        };
+
+        window.startActivity = function(title) {
+            // Remove any existing toast
+            const old = document.getElementById('activity-toast');
+            if (old) old.remove();
+
+            const details = ACTIVITY_DETAILS[title] || { steps: 'Great choice! Start whenever you are ready.', link: null };
+
+            const toast = document.createElement('div');
+            toast.id = 'activity-toast';
+            toast.style.cssText = `
+                position:fixed; bottom:30px; left:50%; transform:translateX(-50%);
+                background:#1e293b; color:white; padding:20px 26px; border-radius:16px;
+                max-width:420px; width:90%; box-shadow:0 10px 40px rgba(0,0,0,0.25);
+                z-index:9999; animation:slideUpToast 0.35s ease-out;
+                display:flex; flex-direction:column; gap:10px;
+            `;
+
+            const linkHTML = details.link
+                ? `<a href="${details.link}" target="_blank" rel="noopener" style="color:#a78bfa; font-size:0.85rem; font-weight:700; text-decoration:none;">▶ Watch Guided Tutorial →</a>`
+                : '';
+
+            toast.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                    <div>
+                        <div style="font-size:1rem; font-weight:800; margin-bottom:4px;">
+                            <i class="fa-solid fa-play-circle" style="color:#a78bfa;"></i> ${title}
+                        </div>
+                        <div style="font-size:0.88rem; opacity:0.85; line-height:1.55;">${details.steps}</div>
+                    </div>
+                    <button onclick="document.getElementById('activity-toast').remove()"
+                        style="background:rgba(255,255,255,0.1); border:none; color:white; width:28px; height:28px; border-radius:8px; cursor:pointer; font-size:1rem; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
+                        ✕
+                    </button>
+                </div>
+                ${linkHTML}
+            `;
+
+            document.body.appendChild(toast);
+
+            // Auto-dismiss after 8 seconds
+            setTimeout(() => { if (toast.parentElement) toast.remove(); }, 8000);
+        };
+
+        // ── CHART IMPLEMENTATION ───────────────────────────────────────
+        let trendChart = null;
+        function renderTrendChart(entries) {
+            const ctx = document.getElementById('emotionTrendChart').getContext('2d');
+            
+            const labels = entries.map(e => {
+                const d = new Date(e.date);
+                return d.toLocaleDateString(undefined, { weekday: 'short' });
+            });
+            const scores = entries.map(e => e.score);
+
+            if (trendChart) trendChart.destroy();
+
+            trendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Emotional Score',
+                        data: scores,
+                        borderColor: '#7c3aed',
+                        backgroundColor: 'rgba(124, 58, 237, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#7c3aed',
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { family: 'Inter' } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ── JOURNAL IMPLEMENTATION ─────────────────────────────────────
+        async function saveJournalEntry() {
+            const input = document.getElementById('journal-input');
+            const btn   = document.getElementById('save-journal-btn');
+            const note  = input.value.trim();
+
+            if (!note) return alert("Please write something before saving.");
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+
+            try {
+                const res = await fetch(`${API_BASE}/save-journal.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: user.id, note: note })
+                });
+                const json = await res.json();
+                if (json.status === 'success') {
+                    input.value = '';
+                    await loadRecentJournals();
+                } else {
+                    alert(json.message);
+                }
+            } catch (e) {
+                console.error(e);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Journal Entry';
+            }
+        }
+
+        async function loadRecentJournals() {
+            const container = document.getElementById('journal-list-container');
+            try {
+                const res = await fetch(`${API_BASE}/get-journals.php?userId=${user.id}`);
+                const json = await res.json();
+                
+                if (json.status === 'success' && json.entries.length > 0) {
+                    container.innerHTML = json.entries.map(e => `
+                        <div style="background:#f8fafc; border-radius:10px; padding:12px; font-size:0.9rem; border-left:3px solid #7c3aed;">
+                            <div style="font-weight:700; color:#64748b; font-size:0.75rem; margin-bottom:4px;">${new Date(e.date).toLocaleDateString()}</div>
+                            <div style="color:#1e293b; line-height:1.4;">${e.note}</div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<p style="color:#94a3b8; font-size:0.9rem; font-style:italic;">No past entries yet.</p>';
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+
+    </script>
+    <style>
+        @keyframes slideUpToast {
+            from { opacity:0; transform:translateX(-50%) translateY(20px); }
+            to   { opacity:1; transform:translateX(-50%) translateY(0); }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { border-color: #bae6fd; }
+            50%       { border-color: #7dd3fc; box-shadow: 0 10px 35px rgba(2,132,199,0.1); }
+        }
+    </style>
+</body>
+</html>
+

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocPal - Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="dashboard.css">
+    <style>
+        /* Stat Grid */
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+        .admin-stat {
+            background: white; border-radius: 18px; padding: 1.25rem 1.5rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04); display: flex; align-items: center; gap: 1.25rem;
+        }
+        .stat-ico { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
+        .stat-val { font-size: 1.8rem; font-weight: 800; color: #1f2a44; line-height: 1; }
+        .stat-lbl { font-size: 0.85rem; color: #64748b; margin-top: 3px; }
+
+        /* Layout */
+        .dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+        @media(max-width:900px) { .dash-grid { grid-template-columns: 1fr; } }
+
+        .panel {
+            background: white; border-radius: 20px; padding: 1.5rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+        .panel-title { font-size: 1.1rem; font-weight: 700; color: #1f2a44; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 8px; }
+
+        /* Doctor Request Card */
+        .req-card {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 16px; border-radius: 14px; background: #f8fafc;
+            margin-bottom: 10px; gap: 12px;
+        }
+        .req-info h4 { font-size: 0.95rem; font-weight: 700; color: #1e293b; margin: 0 0 3px; }
+        .req-info p  { font-size: 0.8rem; color: #64748b; margin: 0; }
+        .req-actions { display: flex; gap: 8px; flex-shrink: 0; }
+        .btn-approve { background: #22c55e; color: white; border: none; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 700; }
+        .btn-reject  { background: #ef4444; color: white; border: none; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 700; }
+        .btn-cv      { background: #e0f2fe; color: #0369a1; border: none; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 0.75rem; font-weight: 700; }
+
+        /* Doctor List */
+        .doc-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 0; border-bottom: 1px solid #f1f5f9; gap: 10px;
+        }
+        .doc-row:last-child { border-bottom: none; }
+        .doc-name { font-size: 0.9rem; font-weight: 600; color: #1e293b; }
+        .doc-spec  { font-size: 0.78rem; color: #64748b; }
+        .status-pill {
+            font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+        }
+        .status-approved { background:#f0fdf4; color:#16a34a; }
+        .status-pending  { background:#fffbeb; color:#b45309; }
+        .status-rejected { background:#fef2f2; color:#dc2626; }
+        .btn-del { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 1rem; }
+
+        /* Tabs */
+        .tab-row { display: flex; gap: 10px; margin-bottom: 1rem; }
+        .tab-btn { padding: 6px 14px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.85rem; font-weight: 600; background: #f1f5f9; color: #64748b; }
+        .tab-btn.active { background: #2f80ed; color: white; }
+
+        .empty-note { text-align: center; color: #94a3b8; padding: 2rem 0; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="nav-logo-icon" style="background:linear-gradient(135deg,#a855f7,#7c3aed);">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <span class="nav-title">DocPal <span style="font-size:0.75rem;background:#faf5ff;color:#7c3aed;padding:3px 10px;border-radius:12px;font-weight:700;margin-left:8px;">Admin</span></span>
+        </div>
+        <div class="nav-right">
+            <span id="admin-name-nav" style="font-weight:600;color:#4a5568;font-size:0.9rem;margin-right:12px;"></span>
+            <button class="logout-btn" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        </div>
+    </nav>
+
+    <!-- HEADER -->
+    <header class="header">
+        <h1 class="header-title" id="welcomeText">Admin Dashboard</h1>
+        <p class="header-subtitle">System overview and management</p>
+    </header>
+
+    <main class="container">
+
+        <!-- STAT CARDS -->
+        <div class="stat-grid">
+            <div class="admin-stat">
+                <div class="stat-ico" style="background:#eff6ff;color:#2563eb;"><i class="fa-solid fa-user-injured"></i></div>
+                <div><div class="stat-val" id="patientsCount">0</div><div class="stat-lbl">Total Patients</div></div>
+            </div>
+            <div class="admin-stat">
+                <div class="stat-ico" style="background:#f0fdf4;color:#16a34a;"><i class="fa-solid fa-user-md"></i></div>
+                <div><div class="stat-val" id="doctorsCount">0</div><div class="stat-lbl">Approved Doctors</div></div>
+            </div>
+            <div class="admin-stat">
+                <div class="stat-ico" style="background:#fffbeb;color:#d97706;"><i class="fa-solid fa-hourglass-half"></i></div>
+                <div><div class="stat-val" id="pendingCount">0</div><div class="stat-lbl">Pending Requests</div></div>
+            </div>
+            <div class="admin-stat">
+                <div class="stat-ico" style="background:#faf5ff;color:#7c3aed;"><i class="fa-solid fa-calendar-check"></i></div>
+                <div><div class="stat-val" id="appointmentsCount">0</div><div class="stat-lbl">Appointments</div></div>
+            </div>
+            <div class="admin-stat">
+                <div class="stat-ico" style="background:#fff7ed;color:#ea580c;"><i class="fa-solid fa-comments"></i></div>
+                <div><div class="stat-val" id="consultationsCount">0</div><div class="stat-lbl">Consultations</div></div>
+            </div>
+        </div>
+
+        <!-- CHART + PENDING REQUESTS -->
+        <div class="dash-grid">
+            <div class="panel">
+                <h3 class="panel-title"><i class="fa-solid fa-chart-line" style="color:#7c3aed;"></i> Monthly Activity</h3>
+                <div style="height:280px;"><canvas id="actChart"></canvas></div>
+            </div>
+            <div class="panel">
+                <h3 class="panel-title"><i class="fa-solid fa-user-clock" style="color:#d97706;"></i> Pending Requests <span id="pending-badge" style="background:#fef3c7;color:#b45309;font-size:0.7rem;padding:2px 8px;border-radius:12px;margin-left:6px;"></span></h3>
+                <div id="pending-list"><div class="empty-note"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+            </div>
+        </div>
+
+
+
+        <!-- DOCTOR MANAGEMENT TABLE -->
+        <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                <h3 class="panel-title" style="margin:0;"><i class="fa-solid fa-user-doctor" style="color:#16a34a;"></i> All Doctors</h3>
+                <div class="tab-row" style="margin:0;">
+                    <button class="tab-btn active" onclick="filterDoctors('all', this)">All</button>
+                    <button class="tab-btn" onclick="filterDoctors('approved', this)">Approved</button>
+                    <button class="tab-btn" onclick="filterDoctors('pending', this)">Pending</button>
+                    <button class="tab-btn" onclick="filterDoctors('rejected', this)">Rejected</button>
+                </div>
+            </div>
+            <div id="doctor-table"><div class="empty-note"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+        </div>
+
+
+
+    </main>
+
+    <script>
+        // Auth Guard
+        const userRole = localStorage.getItem('userRole');
+        const userName = localStorage.getItem('userName');
+        if (userRole !== 'admin') window.location.href = 'admin-login.html';
+        document.getElementById('welcomeText').innerText = `Welcome, ${userName || 'Admin'}`;
+        document.getElementById('admin-name-nav').innerText = userName || 'Admin';
+
+        let allDoctors = [];
+        let chartInstance = null;
+
+        async function loadAdminStats() {
+
+            try {
+
+                const response = await fetch(
+                    "http://localhost/docpal/backend/get_admin_stats.php"
+                );
+
+                const data = await response.json();
+
+                console.log("Admin Stats:", data);
+
+                if(data.status === "success") {
+
+                    document.getElementById("patientsCount").innerText =
+                    data.patients;
+
+                    document.getElementById("doctorsCount").innerText =
+                    data.doctors;
+
+                    document.getElementById("pendingCount").innerText =
+                    data.pending;
+
+                    document.getElementById("appointmentsCount").innerText =
+                    data.appointments;
+
+                    document.getElementById("consultationsCount").innerText =
+                    data.consultations;
+
+                } else {
+
+                    console.error(data.message);
+
+                }
+
+            } catch(error) {
+
+                console.error("Fetch Error:", error);
+
+            }
+
+        }
+
+        window.onload = loadAdminStats;
+
+        async function loadPendingDoctors() {
+            try {
+                const pr = await fetch("http://localhost/docpal/backend/get_pending_doctors.php");
+                const pd = await pr.json();
+                console.log("Pending Doctors:", pd);
+
+                if(pd.status === "success") {
+                    renderPendingDoctors(pd.data);
+                } else {
+                    showNoRequests();
+                }
+            } catch(error) {
+                console.error(error);
+                showNoRequests();
+            }
+        }
+
+        async function loadDashboard() {
+            try {
+
+                // Pending Requests
+                await loadPendingDoctors();
+
+                // All Doctors (admin sees all statuses)
+                const dr = await fetch("http://localhost/docpal/backend/get_doctors.php");
+                const dd = await dr.json();
+                console.log(dd);
+                allDoctors = Array.isArray(dd.data) ? dd.data : [];
+                filterDoctors('all', document.querySelector('.tab-btn.active'));
+
+            } catch (error) { 
+                console.error(error);
+            }
+        }
+
+        function buildChart(data) {
+            if (chartInstance) chartInstance.destroy();
+            const ctx = document.getElementById('actChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        { label: 'Patient Regs', data: data.patient_regs, backgroundColor: 'rgba(37,99,235,0.7)', borderRadius: 6 },
+                        { label: 'Doctor Regs', data: data.doctor_regs, backgroundColor: 'rgba(22,163,74,0.7)', borderRadius: 6 },
+                        { label: 'Appointments', data: data.appointments, backgroundColor: 'rgba(124,58,237,0.7)', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: '#f1f5f9' } } }
+                }
+            });
+        }
+
+        function showNoRequests() {
+            const el = document.getElementById('pending-list');
+            const badge = document.getElementById('pending-badge');
+            badge.innerText = '0';
+            el.innerHTML = '<p class="empty-note">No pending requests</p>';
+        }
+
+        function renderPendingDoctors(docs) {
+            const el = document.getElementById('pending-list');
+            const badge = document.getElementById('pending-badge');
+            if (!docs || !docs.length) { 
+                showNoRequests(); 
+                return; 
+            }
+            badge.innerText = docs.length;
+            el.innerHTML = docs.map(d => `
+                <div class="req-card">
+                    <div class="req-info">
+                        <h4>Dr. ${d.name}</h4>
+                        <p>${d.specialization} · ${d.email}</p>
+                    </div>
+                    <div class="req-actions">
+                        ${d.cv_path ? `<button class="btn-cv" onclick="window.open('${d.cv_path}','_blank')"><i class="fa-solid fa-file-pdf"></i> CV</button>` : ''}
+                        <button class="btn-approve" onclick="approveDoctor(${d.id})"><i class="fa-solid fa-check"></i></button>
+                        <button class="btn-reject"  onclick="updateStatus(${d.id},'rejected')"><i class="fa-solid fa-x"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterDoctors(filter, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            const src = filter === 'all' ? allDoctors : allDoctors.filter(d => d.status === filter);
+            const el = document.getElementById('doctor-table');
+            if (!src || !src.length) { el.innerHTML = '<p class="empty-note">No doctors found</p>'; return; }
+            el.innerHTML = src.map(d => `
+                <div class="doc-row">
+                    <div>
+                        <div class="doc-name">Dr. ${d.name}</div>
+                        <div class="doc-spec">${d.specialization || 'General'} · ${d.email}</div>
+                    </div>
+                    <div style="display:flex;gap:10px;align-items:center;">
+                        <span class="status-pill status-${d.status || 'pending'}">${(d.status || 'pending').toUpperCase()}</span>
+                        ${d.cv_path ? `<button class="btn-cv" onclick="window.open('${d.cv_path}','_blank')"><i class="fa-solid fa-file-pdf"></i></button>` : ''}
+                        <button class="btn-del" title="Remove Doctor" onclick="deleteDoctor(${d.id})"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+
+
+        async function approveDoctor(id) {
+
+            try {
+
+                const response = await fetch(
+                    "http://localhost/docpal/backend/approve_doctor.php",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            doctor_id: id
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if(data.status === "success") {
+
+                    alert("Doctor approved successfully");
+
+                    loadPendingDoctors();
+                    loadAdminStats();
+
+                } else {
+
+                    alert(data.message);
+
+                }
+
+            } catch(error) {
+
+                console.error(error);
+
+                alert("Approval failed");
+
+            }
+        }
+
+        async function updateStatus(id, status) {
+            try {
+                const res = await fetch('http://localhost/docpal/backend/update_doctor_status.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id, status })
+                });
+                const d = await res.json();
+                if (d.status === 'success') {
+                    loadDashboard();
+                    loadAdminStats();
+                }
+                else alert(d.message);
+            } catch { alert('Update failed.'); }
+        }
+
+        async function deleteDoctor(id) {
+            if (!confirm('Remove this doctor from the system?')) return;
+            try {
+                const res = await fetch('http://localhost/docpal/backend/delete_doctor.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id })
+                });
+                const d = await res.json();
+                if (d.status === 'success') loadDashboard();
+                else alert(d.message);
+            } catch { alert('Delete failed.'); }
+        }
+
+        function logout() { localStorage.clear(); window.location.href = 'admin-login.html'; }
+
+        loadDashboard();
+    </script>
+</body>
+</html>

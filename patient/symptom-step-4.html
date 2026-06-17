@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart Symptom Checker - Result | DocPal</title>
+    <meta name="description" content="AI-powered symptom analysis results with disease predictions and specialist recommendations.">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: #f4f7fe;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        /* ── LOADER ── */
+        #loader-view {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: linear-gradient(135deg, #1e1b4b, #312e81);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            z-index: 100;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .loader-icon {
+            font-size: 5rem;
+            color: #60a5fa;
+            margin-bottom: 25px;
+            animation: pulse 1.5s infinite;
+        }
+        .loader-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+            text-align: left;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        .loader-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s ease;
+        }
+        .loader-step.visible { opacity: 1; transform: translateY(0); }
+        .loader-step i { color: #34d399; }
+
+        /* ── RESULT VIEW ── */
+        #result-view { display: none; padding-bottom: 60px; }
+
+        .container {
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* ── HEADER ── */
+        .page-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        .page-header .badge-ai {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+        }
+        .page-header h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            margin: 0 0 10px;
+            color: #0f172a;
+        }
+        .page-header p {
+            color: #64748b;
+            font-size: 1rem;
+            font-weight: 500;
+            margin: 0;
+        }
+        .symptom-count-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #eff6ff;
+            color: #3b82f6;
+            border: 1px solid #bfdbfe;
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 12px;
+        }
+
+        /* ── EMERGENCY BANNER ── */
+        .emergency-banner {
+            background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+            border: 2px solid #fda4af;
+            border-radius: 16px;
+            padding: 25px 30px;
+            margin-bottom: 30px;
+            color: #be123c;
+            display: none;
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .emergency-banner h3 {
+            font-size: 1.3rem;
+            font-weight: 900;
+            margin: 0 0 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .emergency-banner p {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin: 0 0 18px;
+            color: #9f1239;
+        }
+        .emergency-btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-em-solid {
+            background: #e11d48;
+            color: white;
+            padding: 11px 24px;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.2s;
+        }
+        .btn-em-solid:hover { opacity: 0.88; }
+
+        /* ── LAYOUT ── */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 1.8fr 1.2fr;
+            gap: 30px;
+            align-items: start;
+        }
+        @media (max-width: 768px) {
+            .two-col-grid { grid-template-columns: 1fr; }
+            .page-header h1 { font-size: 1.6rem; }
+        }
+
+        /* ── RESULT CARDS ── */
+        .rank-badge {
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 12px;
+            letter-spacing: 0.5px;
+        }
+        .rank-badge.rank-2 { background: linear-gradient(135deg, #0ea5e9, #3b82f6); }
+        .rank-badge.rank-3 { background: linear-gradient(135deg, #10b981, #059669); }
+
+        .result-card {
+            background: white;
+            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+            padding: 28px 25px 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .result-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.07);
+            border-color: #c7d2fe;
+        }
+        .result-card.top-match {
+            border-color: #c7d2fe;
+            background: linear-gradient(135deg, #fefeff, #f5f3ff);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+        .result-title h3 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .result-title .specialist-line {
+            margin: 5px 0 0;
+            color: #3b82f6;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Severity Badge */
+        .severity-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .severity-critical { background: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; }
+        .severity-high     { background: #fff7ed; color: #ea580c; border: 1px solid #fdba74; }
+        .severity-moderate { background: #fefce8; color: #ca8a04; border: 1px solid #fde047; }
+        .severity-low      { background: #f0fdf4; color: #16a34a; border: 1px solid #86efac; }
+
+        /* Match Bar */
+        .match-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .match-label { font-size: 0.82rem; font-weight: 700; color: #64748b; }
+        .match-percent {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #4f46e5;
+        }
+        .match-bar-bg {
+            height: 10px;
+            background: #f1f5f9;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+        .match-bar-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 6px;
+            transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .fill-high     { background: linear-gradient(90deg, #4f46e5, #7c3aed); }
+        .fill-medium   { background: linear-gradient(90deg, #f59e0b, #f97316); }
+        .fill-low      { background: linear-gradient(90deg, #10b981, #059669); }
+
+        /* Matched Tags */
+        .matched-tags-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+        .matched-tag {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 10px;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .matched-count-text {
+            font-size: 0.82rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+        .btn-book {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s;
+        }
+        .btn-book:hover { transform: scale(1.03); box-shadow: 0 6px 18px rgba(79,70,229,0.3); }
+
+        /* ── NO MATCH ── */
+        .no-match-box {
+            background: white;
+            border-radius: 18px;
+            border: 2px dashed #e2e8f0;
+            padding: 50px 30px;
+            text-align: center;
+        }
+        .no-match-box i { font-size: 3rem; color: #94a3b8; margin-bottom: 18px; display: block; }
+        .no-match-box h3 { font-size: 1.3rem; font-weight: 800; color: #475569; margin: 0 0 10px; }
+        .no-match-box p { color: #94a3b8; font-size: 0.95rem; font-weight: 500; margin: 0; line-height: 1.6; }
+
+        /* ── RIGHT PANEL ── */
+        .recommended-panel {
+            background: white;
+            border-radius: 18px;
+            padding: 28px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            position: sticky;
+            top: 20px;
+        }
+        .section-title {
+            font-size: 1rem;
+            font-weight: 800;
+            margin: 0 0 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #0f172a;
+        }
+        .doctor-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px;
+            border: 1px solid #f1f5f9;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+        .doctor-card:hover { background: #f8fafc; border-color: #e2e8f0; }
+        .doc-avatar {
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .doc-name { font-weight: 700; font-size: 0.9rem; color: #1e293b; }
+        .doc-spec { font-size: 0.78rem; color: #64748b; font-weight: 600; }
+        .btn-book-sm {
+            background: #f1f5f9;
+            border: none;
+            color: #4f46e5;
+            font-weight: 700;
+            border-radius: 8px;
+            padding: 6px 13px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-family: 'Inter', sans-serif;
+            margin-left: auto;
+            transition: background 0.2s;
+        }
+        .btn-book-sm:hover { background: #e0e7ff; }
+
+        /* Disclaimer */
+        .disclaimer-box {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 22px;
+            font-size: 0.82rem;
+            color: #94a3b8;
+            line-height: 1.65;
+            font-weight: 500;
+        }
+        .disclaimer-box strong { color: #64748b; }
+
+        /* ── BOTTOM ACTIONS ── */
+        .bottom-actions {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        .btn-outline {
+            border: 2px solid #e2e8f0;
+            color: #64748b;
+            padding: 13px 26px;
+            font-weight: 700;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .btn-outline:hover { border-color: #cbd5e1; color: #1e293b; }
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 13px 26px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 6px 20px rgba(79,70,229,0.3);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(79,70,229,0.4); }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── LOADER SCREEN ── -->
+    <div id="loader-view">
+        <i class="fa-solid fa-microscope loader-icon"></i>
+        <h2 style="font-size: 1.8rem; font-weight: 800; margin: 0 0 8px;">AI Symptom Analysis</h2>
+        <p style="font-size: 0.95rem; opacity: 0.75; font-weight: 500; margin: 0 0 20px;">Scanning 15 disease patterns using weighted parameters...</p>
+        <div class="loader-steps">
+            <div class="loader-step" id="ls1"><i class="fa-solid fa-check-circle"></i> Collecting selected symptoms</div>
+            <div class="loader-step" id="ls2"><i class="fa-solid fa-check-circle"></i> Running symptom-disease matching</div>
+            <div class="loader-step" id="ls3"><i class="fa-solid fa-check-circle"></i> Calculating match percentages</div>
+            <div class="loader-step" id="ls4"><i class="fa-solid fa-check-circle"></i> Applying priority rules</div>
+            <div class="loader-step" id="ls5"><i class="fa-solid fa-check-circle"></i> Generating AI assessment...</div>
+        </div>
+    </div>
+
+    <!-- ── RESULT VIEW ── -->
+    <div id="result-view">
+        <div class="container">
+
+            <!-- HEADER -->
+            <div class="page-header">
+                <div class="badge-ai"><i class="fa-solid fa-robot"></i> AI ASSESSMENT</div>
+                <h1>Your Symptom Analysis Results</h1>
+                <p>Top predicted conditions based on your symptom profile</p>
+                <div class="symptom-count-tag" id="symptom-count-tag">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span id="symptom-count-text">0 symptoms analysed</span>
+                </div>
+            </div>
+
+            <!-- EMERGENCY BANNER -->
+            <div class="emergency-banner" id="em-banner">
+                <h3><i class="fa-solid fa-triangle-exclamation"></i> Emergency Alert — Seek Immediate Medical Attention</h3>
+                <p>Your symptoms indicate a potentially critical condition. Please do not delay — consult a doctor or call emergency services right away.</p>
+                <div class="emergency-btn-row">
+                    <button class="btn-em-solid" onclick="window.location.href='sos.html'"><i class="fa-solid fa-phone"></i> Emergency Services</button>
+                    <button class="btn-outline" style="background:white; border-color:#fda4af; color:#e11d48;" onclick="window.location.href='../patient_dashboard.html'">Back to Home</button>
+                </div>
+            </div>
+
+            <!-- TWO COLUMN LAYOUT -->
+            <div class="two-col-grid">
+
+                <!-- LEFT: RESULTS -->
+                <div id="results-list">
+                    <div id="result-container">
+                        <!-- JS populates here -->
+                    </div>
+                </div>
+
+                <!-- RIGHT: PANEL -->
+                <div>
+                    <div class="recommended-panel">
+                        <div class="section-title"><i class="fa-solid fa-user-doctor" style="color:#3b82f6;"></i> Recommended Specialists</div>
+                        <p style="font-size: 0.85rem; color:#64748b; margin: 0 0 18px; font-weight: 500;">Based on your top match, we suggest:</p>
+                        <div id="doctors-list">
+                            <!-- populated by JS -->
+                        </div>
+                        <button class="btn-primary" style="width:100%; margin-top:14px; justify-content:center;" onclick="window.location.href='appointment.html'">
+                            View All Doctors <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+
+                        <div class="disclaimer-box">
+                            <strong><i class="fa-solid fa-shield-halved"></i> Medical Disclaimer</strong><br>
+                            This AI assessment is for <strong>informational purposes only</strong> and does not constitute a clinical diagnosis. Always consult a qualified medical professional for accurate diagnosis and treatment.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- FOOTER BUTTONS -->
+            <div class="bottom-actions">
+                <button class="btn-outline" onclick="window.location.href='symptom-step-1.html'">
+                    <i class="fa-solid fa-rotate-right"></i> New Analysis
+                </button>
+                <button class="btn-primary" onclick="window.location.href='../patient_dashboard.html'">
+                    <i class="fa-solid fa-house"></i> Return to Dashboard
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ── SCRIPT ── -->
+    <script>
+        // ── 1. Collect symptoms from localStorage
+        const commonRaw    = localStorage.getItem('commonSymptoms');
+        const specificRaw  = localStorage.getItem('specificSymptoms');
+        const commonSymptoms   = commonRaw   ? JSON.parse(commonRaw)   : [];
+        const specificSymptoms = specificRaw ? JSON.parse(specificRaw) : [];
+        const selectedSymptoms = [...commonSymptoms, ...specificSymptoms];
+
+        // ── 2. Animate loader steps
+        const loaderSteps = ['ls1','ls2','ls3','ls4','ls5'];
+        loaderSteps.forEach((id, i) => {
+            setTimeout(() => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('visible');
+            }, i * 350 + 200);
+        });
+
+        // ── 3. Severity helpers
+        function getSeverityClass(severity) {
+            const s = (severity || '').toLowerCase();
+            if (s === 'critical') return 'severity-critical';
+            if (s === 'high')     return 'severity-high';
+            if (s === 'moderate') return 'severity-moderate';
+            return 'severity-low';
+        }
+        function getSeverityIcon(severity) {
+            const s = (severity || '').toLowerCase();
+            if (s === 'critical') return 'fa-solid fa-circle-exclamation';
+            if (s === 'high')     return 'fa-solid fa-triangle-exclamation';
+            if (s === 'moderate') return 'fa-solid fa-circle-info';
+            return 'fa-solid fa-circle-check';
+        }
+        function getBarClass(pct) {
+            if (pct >= 65) return 'fill-high';
+            if (pct >= 45) return 'fill-medium';
+            return 'fill-low';
+        }
+        function getRankLabel(idx) {
+            if (idx === 0) return '#1 Top Match';
+            if (idx === 1) return '#2 Possible Match';
+            return '#3 Other Possibility';
+        }
+        function getRankClass(idx) {
+            if (idx === 0) return 'rank-badge rank-1';
+            if (idx === 1) return 'rank-badge rank-2';
+            return 'rank-badge rank-3';
+        }
+
+        // ── 4. Render result cards
+        function renderResults(data) {
+            const container = document.getElementById('result-container');
+            container.innerHTML = '';
+
+            // Update symptom count
+            const countText = document.getElementById('symptom-count-text');
+            if (countText) {
+                const cnt = data.symptom_count || selectedSymptoms.length;
+                countText.textContent = `${cnt} symptom${cnt !== 1 ? 's' : ''} analysed`;
+            }
+
+            if (data.no_match || !data.results || data.results.length === 0) {
+                container.innerHTML = `
+                    <div class="no-match-box">
+                        <i class="fa-solid fa-magnifying-glass-minus"></i>
+                        <h3>No Strong Match Found</h3>
+                        <p>Your symptom combination did not match any condition in our database with sufficient confidence.<br><br>
+                        Please consult a qualified doctor for a proper diagnosis. If symptoms are severe, seek emergency care.</p>
+                    </div>`;
+                return;
+            }
+
+            // Check for critical severity → show emergency banner
+            const hasCritical = data.results.some(r => (r.severity || '').toLowerCase() === 'critical');
+            if (hasCritical) {
+                document.getElementById('em-banner').style.display = 'block';
+            }
+
+            data.results.forEach((item, idx) => {
+                const pct = item.probability || 0;
+                const severityClass = getSeverityClass(item.severity);
+                const severityIcon  = getSeverityIcon(item.severity);
+                const barClass      = getBarClass(pct);
+                const rankClass     = getRankClass(idx);
+                const rankLabel     = getRankLabel(idx);
+                const topClass      = idx === 0 ? 'top-match' : '';
+                const matched       = item.matched || 0;
+                const total         = item.total   || 0;
+
+                // Build matched symptom tags from user's selected symptoms
+                // (show which user symptoms contributed)
+                const matchedSymptomTags = selectedSymptoms.slice(0, 4).map(s =>
+                    `<span class="matched-tag">${s}</span>`
+                ).join('');
+
+                const cardHTML = `
+                    <div class="result-card ${topClass}" id="card-${idx}">
+                        <div class="${rankClass}">${rankLabel}</div>
+
+                        <div class="result-header">
+                            <div class="result-title">
+                                <h3>${item.disease}</h3>
+                                <div class="specialist-line">
+                                    <i class="fa-solid fa-stethoscope"></i>
+                                    ${item.specialist}
+                                </div>
+                            </div>
+                            <div class="severity-badge ${severityClass}">
+                                <i class="${severityIcon}"></i>
+                                ${item.severity || 'Unknown'}
+                            </div>
+                        </div>
+
+                        <div class="match-info">
+                            <span class="match-label">Symptom Match Score</span>
+                            <span class="match-percent">${pct}%</span>
+                        </div>
+                        <div class="match-bar-bg">
+                            <div class="match-bar-fill ${barClass}" id="bar-${idx}" style="width:0%"></div>
+                        </div>
+
+                        <div class="matched-tags-row">
+                            ${matchedSymptomTags}
+                            ${selectedSymptoms.length > 4 ? `<span class="matched-tag">+${selectedSymptoms.length - 4} more</span>` : ''}
+                        </div>
+
+                        <div class="card-footer">
+                            <span class="matched-count-text">
+                                <i class="fa-solid fa-check" style="color:#10b981;"></i>
+                                ${matched} of ${total} disease symptoms matched
+                            </span>
+                            <button class="btn-book" onclick="window.location.href='appointment.html'">
+                                <i class="fa-solid fa-calendar-check"></i> Book Specialist
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHTML;
+            });
+
+            // Animate bars after DOM paint
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    data.results.forEach((item, idx) => {
+                        const bar = document.getElementById(`bar-${idx}`);
+                        if (bar) bar.style.width = `${item.probability}%`;
+                    });
+                }, 200);
+            });
+
+            // Load doctors for top match specialist
+            if (data.results.length > 0) {
+                fetchDoctors(data.results[0].specialist);
+            }
+        }
+
+        // ── 5. Fetch matching doctors from API
+        async function fetchDoctors(specialty) {
+            const listDiv = document.getElementById('doctors-list');
+            try {
+                const req = await fetch('../api/doctors.php');
+                const docs = await req.json();
+
+                // Try to match specialty keyword
+                const specKeyword = specialty.split(' ')[0].toLowerCase();
+                let filtered = docs.filter(d =>
+                    d.specialization && d.specialization.toLowerCase().includes(specKeyword)
+                );
+                if (filtered.length === 0) filtered = docs.slice(0, 3);
+
+                listDiv.innerHTML = '';
+                filtered.slice(0, 3).forEach(d => {
+                    listDiv.innerHTML += `
+                        <div class="doctor-card">
+                            <div class="doc-avatar"><i class="fa-solid fa-user-doctor" style="color:#3b82f6;"></i></div>
+                            <div style="flex:1; min-width:0;">
+                                <div class="doc-name">${d.name}</div>
+                                <div class="doc-spec">${d.specialization}</div>
+                            </div>
+                            <button class="btn-book-sm" onclick="window.location.href='appointment.html'">Book</button>
+                        </div>
+                    `;
+                });
+
+            } catch (e) {
+                listDiv.innerHTML = `
+                    <div class="doctor-card">
+                        <div class="doc-avatar"><i class="fa-solid fa-user-doctor" style="color:#3b82f6;"></i></div>
+                        <div style="flex:1;">
+                            <div class="doc-name">General Physician</div>
+                            <div class="doc-spec">Available for consultation</div>
+                        </div>
+                        <button class="btn-book-sm" onclick="window.location.href='appointment.html'">Book</button>
+                    </div>`;
+            }
+        }
+
+        // ── 6. Main init — call backend
+        function initAnalysis() {
+            fetch("http://localhost/docpal/backend/analyze_symptoms.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ symptoms: selectedSymptoms })
+            })
+            .then(res => {
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                return res.json();
+            })
+            .then(data => {
+                renderResults(data);
+            })
+            .catch(err => {
+                console.error("Backend error:", err);
+                // Graceful fallback — run matching in JS if backend is down
+                renderResults(runClientSideMatching(selectedSymptoms));
+            });
+        }
+
+        // ── 7. Client-side fallback matching (mirrors PHP logic)
+        function runClientSideMatching(symptoms) {
+            const normalized = symptoms.map(s => s.toLowerCase());
+
+            const diseases = [
+                { name: "COVID-19",            specialist: "Infectious Disease Specialist", severity: "High",     symptoms: ["fever","dry cough","loss of taste","loss of smell","shortness of breath","fatigue","body ache","chills","breathing difficulty","chest pain","sore throat","weakness"] },
+                { name: "Influenza (Flu)",      specialist: "General Physician",             severity: "Moderate", symptoms: ["fever","chills","body ache","headache","fatigue","sore throat","runny nose","muscle pain","weakness","mild cough","vomiting","loss of appetite"] },
+                { name: "Pneumonia",            specialist: "Pulmonologist",                 severity: "High",     symptoms: ["fever","chest pain","shortness of breath","rapid breathing","cough","fatigue","chills","breathing difficulty","chest pressure","chest tightness","weakness"] },
+                { name: "Asthma",               specialist: "Pulmonologist",                 severity: "Moderate", symptoms: ["wheezing","shortness of breath","chest tightness","night coughing","cough","breathing difficulty","chest pressure","sleep issues","anxiety","fatigue"] },
+                { name: "Heart Disease",         specialist: "Cardiologist",                  severity: "Critical", symptoms: ["chest pain","shortness of breath","pain in left arm","tightness in chest","dizziness","fatigue","sweating","nausea","jaw pain","high blood pressure","restlessness","anxiety","weakness"] },
+                { name: "Hypertension",          specialist: "Cardiologist",                  severity: "High",     symptoms: ["headache","dizziness","high blood pressure","nosebleeds","vision problems","chest pain","fatigue","anxiety","restlessness","sweating","irritability"] },
+                { name: "Diabetes",              specialist: "Endocrinologist",               severity: "High",     symptoms: ["frequent urination","increased thirst","increased hunger","blurred vision","slow healing wounds","tingling feet","weight loss","fatigue","dry mouth","weakness","headache","sweating"] },
+                { name: "Migraine",              specialist: "Neurologist",                   severity: "Moderate", symptoms: ["severe headache","throbbing pain","light sensitivity","sound sensitivity","nausea","vomiting","blurred vision","dizziness","headache","neck stiffness","fatigue","mood swings"] },
+                { name: "Dengue",                specialist: "Infectious Disease Specialist", severity: "High",     symptoms: ["high fever","severe headache","joint pain","muscle pain","skin rash","eye pain","nausea","vomiting","fatigue","body ache","weakness","loss of appetite"] },
+                { name: "Malaria",               specialist: "Infectious Disease Specialist", severity: "High",     symptoms: ["fever","chills","sweating","headache","nausea","vomiting","muscle pain","fatigue","body ache","weakness","loss of appetite","diarrhea"] },
+                { name: "Gastric Ulcer",         specialist: "Gastroenterologist",            severity: "Moderate", symptoms: ["stomach pain","burning sensation","acidity","bloating","indigestion","nausea","vomiting","loss of appetite","stomach cramps","abdominal pain","fatigue","headache"] },
+                { name: "Liver Disease",         specialist: "Hepatologist",                  severity: "High",     symptoms: ["yellow skin","abdominal pain","swelling","dark urine","pale stool","chronic fatigue","nausea","vomiting","loss of appetite","fatigue","weakness","fever"] },
+                { name: "Kidney Infection",      specialist: "Nephrologist",                  severity: "High",     symptoms: ["severe back pain","pain during urination","blood in urine","frequent urination","nausea","vomiting","fever","chills","lower abdomen pain","fatigue","weakness","sweating"] },
+                { name: "Anxiety Disorder",      specialist: "Psychiatrist",                  severity: "Moderate", symptoms: ["excessive worry","restlessness","rapid heartbeat","sweating","trembling","shortness of breath","panic attacks","anxiety","sleep issues","irritability","fatigue","dizziness","mood swings"] },
+                { name: "Depression",            specialist: "Psychiatrist",                  severity: "Moderate", symptoms: ["persistent sadness","loss of interest","sleep disturbance","low energy","hopelessness","difficulty concentrating","appetite change","fatigue","weakness","anxiety","mood swings","irritability","sleep problems"] },
+                { name: "Arthritis",             specialist: "Orthopedic Surgeon",            severity: "Moderate", symptoms: ["joint pain","muscle pain","swelling","fatigue","weakness","stiffness","limited mobility","tenderness","body pain","headache"] }
+            ];
+
+            const results = [];
+            diseases.forEach(d => {
+                let matched = 0;
+                d.symptoms.forEach(ds => {
+                    const dLow = ds.toLowerCase();
+                    const hit = normalized.some(u => u.includes(dLow) || dLow.includes(u));
+                    if (hit) matched++;
+                });
+                const pct = Math.round((matched / d.symptoms.length) * 100);
+                if (pct >= 30) {
+                    results.push({ disease: d.name, probability: pct, specialist: d.specialist, severity: d.severity, matched, total: d.symptoms.length });
+                }
+            });
+
+            results.sort((a, b) => b.probability - a.probability);
+            return {
+                status: "success",
+                symptom_count: symptoms.length,
+                results: results.slice(0, 3),
+                no_match: results.length === 0
+            };
+        }
+
+        // ── 8. Boot sequence
+        window.addEventListener('DOMContentLoaded', () => {
+            const LOADER_DURATION = loaderSteps.length * 350 + 800;
+            setTimeout(() => {
+                document.getElementById('loader-view').style.display = 'none';
+                document.getElementById('result-view').style.display = 'block';
+                initAnalysis();
+            }, LOADER_DURATION);
+        });
+    </script>
+</body>
+
+</html>

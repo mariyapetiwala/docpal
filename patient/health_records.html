@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Health Records - DocPal</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="../dashboard.css">
+    <style>
+        .records-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .tabs { display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem; }
+        .tab { padding: 8px 16px; cursor: pointer; border-radius: 8px; font-weight: 500; color: #64748b; transition: all 0.2s; }
+        .tab.active { background: #2f80ed; color: white; }
+        .tab:hover:not(.active) { background: #f1f5f9; color: #1e293b; }
+
+        .records-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+        .record-card { background: white; border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #f1f5f9; transition: transform 0.2s; }
+        .record-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.06); }
+        .record-type { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; }
+        .type-report { background: #eff6ff; color: #2563eb; }
+        .type-prescription { background: #f0fdf4; color: #16a34a; }
+        .record-title { font-size: 1.1rem; font-weight: 700; color: #1f2a44; margin-bottom: 5px; }
+        .record-date { font-size: 0.85rem; color: #64748b; margin-bottom: 12px; }
+        .record-desc { font-size: 0.9rem; color: #475569; line-height: 1.5; margin-bottom: 1.5rem; border-left: 3px solid #e2e8f0; padding-left: 10px; }
+        .record-actions { display: flex; gap: 10px; border-top: 1px solid #f1f5f9; padding-top: 1.25rem; }
+        .btn-sm { padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; cursor: pointer; border: none; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+        .btn-view { background: #2f80ed; color: white; }
+        .btn-del { background: #fee2e2; color: #dc2626; }
+
+        /* Modal Styles */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .modal-content { background: white; padding: 2rem; border-radius: 20px; width: 90%; max-width: 500px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; color: #475569; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-family: inherit; }
+        .btn-full { width: 100%; margin-top: 1rem; padding: 12px; background: #2f80ed; color: white; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left" onclick="window.location.href='../patient_dashboard.html'" style="cursor:pointer;">
+            <div class="nav-logo-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+            <span class="nav-title">DocPal</span>
+        </div>
+        <div class="nav-right">
+            <button class="logout-btn" onclick="window.location.href='../patient_dashboard.html'">
+                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+            </button>
+        </div>
+    </nav>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="records-header container">
+            <div>
+                <h1 class="header-title">My Health Records</h1>
+                <p class="header-subtitle">Securely store and track your medical history</p>
+            </div>
+            <button class="btn-primary" onclick="openModal()" style="display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-plus"></i> Add New Record
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- TABS -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('all', this)">All Records</div>
+            <div class="tab" onclick="switchTab('report', this)">Medical Reports</div>
+            <div class="tab" onclick="switchTab('prescription', this)">Prescriptions</div>
+        </div>
+
+        <!-- RECORDS LIST -->
+        <div id="records-list" class="records-grid">
+            <div style="text-align: center; grid-column: 1/-1; padding: 3rem; color: #64748b;">
+                <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+                <p style="margin-top: 10px;">Fetching your records...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- UPLOAD MODAL -->
+    <div id="upload-modal" class="modal">
+        <div class="modal-content">
+            <div style="display:flex; justify-content:space-between; margin-bottom:1.5rem;">
+                <h2 style="color:#1f2a44;">Add New Health Record</h2>
+                <i class="fa-solid fa-xmark" onclick="closeModal()" style="cursor:pointer; font-size:1.5rem;"></i>
+            </div>
+            <form id="upload-form">
+                <div class="form-group">
+                    <label>Record Type</label>
+                    <select id="record-type" required>
+                        <option value="report">Medical Report</option>
+                        <option value="prescription">Prescription</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="record-title" placeholder="e.g. Blood Test Report, Fever Prescription" required>
+                </div>
+                <div class="form-group">
+                    <label>Description (Optional)</label>
+                    <textarea id="record-desc" rows="3" placeholder="Notes, diagnosis, or instructions..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Upload File (PDF or Image)</label>
+                    <input type="file" id="record-file" accept=".pdf, .jpg, .jpeg, .png" required>
+                </div>
+                <button type="submit" class="btn-full" id="submit-btn">Save Health Record</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Auth check
+        if (!localStorage.getItem("isLoggedIn")) window.location.href = "../login.html";
+        const userId = localStorage.getItem("userId");
+        const userName = localStorage.getItem("userName");
+
+        let currentTab = 'all';
+
+        function openModal() { document.getElementById('upload-modal').style.display = 'flex'; }
+        function closeModal() { 
+            document.getElementById('upload-modal').style.display = 'none'; 
+            document.getElementById('upload-form').reset();
+        }
+
+        function switchTab(type, el) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            currentTab = type;
+            fetchRecords();
+        }
+
+        async function fetchRecords() {
+            const list = document.getElementById('records-list');
+            try {
+                let url = `../api/get-health-records.php?patient_id=${userId}`;
+                if (currentTab !== 'all') url += `&type=${currentTab}`;
+                
+                const res = await fetch(url);
+                const records = await res.json();
+
+                if (records.length === 0) {
+                    list.innerHTML = `
+                        <div style="text-align: center; grid-column: 1/-1; padding: 4rem; background: white; border-radius: 20px;">
+                            <i class="fa-solid fa-folder-open" style="font-size: 3rem; color: #e2e8f0;"></i>
+                            <h3 style="margin-top: 15px; color: #475569;">No health records found</h3>
+                            <p style="color: #94a3b8;">Start by uploading your first medical report or prescription.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                list.innerHTML = records.map(rec => {
+                    const icon = rec.type === 'report' ? 'fa-file-medical' : 'fa-prescription-bottle-medical';
+                    const typeClass = rec.type === 'report' ? 'type-report' : 'type-prescription';
+                    const date = new Date(rec.upload_date).toLocaleDateString(undefined, { 
+                        month: 'short', day: 'numeric', year: 'numeric' 
+                    });
+
+                    return `
+                        <div class="record-card">
+                            <span class="record-type ${typeClass}">
+                                <i class="fa-solid ${icon}"></i> ${rec.type}
+                            </span>
+                            <h3 class="record-title">${rec.title}</h3>
+                            <p class="record-date"><i class="fa-regular fa-calendar"></i> ${date}</p>
+                            ${rec.description ? `<p class="record-desc">${rec.description}</p>` : ''}
+                            <div class="record-actions">
+                                <button class="btn-sm btn-view" onclick="window.open('../${rec.file_path}', '_blank')">
+                                    <i class="fa-solid fa-eye"></i> View
+                                </button>
+                                <a href="../${rec.file_path}" download class="btn-sm" style="background: #f1f5f9; color: #475569; text-decoration:none;">
+                                    <i class="fa-solid fa-download"></i> Download
+                                </a>
+                                <button class="btn-sm btn-del" onclick="deleteRecord(${rec.id})">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (err) {
+                list.innerHTML = '<p style="color: #dc2626; grid-column: 1/-1; text-align: center;">Error loading records.</p>';
+            }
+        }
+
+        async function deleteRecord(id) {
+            if (!confirm("Are you sure you want to delete this record? This action cannot be undone.")) return;
+            try {
+                const res = await fetch(`../api/delete-health-record.php?id=${id}&patient_id=${userId}`);
+                const data = await res.json();
+                if (data.status === 'success') fetchRecords();
+                else alert(data.message);
+            } catch (err) { alert("Delete failed."); }
+        }
+
+        document.getElementById('upload-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.innerText = 'Uploading...';
+
+            const formData = new FormData();
+            formData.append('patient_id', userId);
+            formData.append('patient_name', userName);
+            formData.append('type', document.getElementById('record-type').value);
+            formData.append('title', document.getElementById('record-title').value);
+            formData.append('description', document.getElementById('record-desc').value);
+            formData.append('file', document.getElementById('record-file').files[0]);
+
+            try {
+                const res = await fetch('../api/upload-health-record.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    closeModal();
+                    fetchRecords();
+                } else {
+                    alert(data.message);
+                }
+            } catch (err) {
+                alert("Upload failed.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Save Health Record';
+            }
+        };
+
+        // Initialize
+        fetchRecords();
+    </script>
+</body>
+</html>

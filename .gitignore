@@ -1,0 +1,38 @@
+# ===== IDE & Editor =====
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ===== OS files =====
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ===== PHP binaries (bundled locally, not needed in repo) =====
+php_bin/
+php_bin2/
+php.zip
+php_full.zip
+
+# ===== Database files (contain user data) =====
+*.db
+database/*.db
+
+# ===== Uploads (user-generated content) =====
+uploads/
+
+# ===== Python =====
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.env
+
+# ===== Scratch/temp files =====
+scratch/
+
+# ===== Batch files (local launcher scripts) =====
+Launch_DocPal.bat
+Patient_Portal.bat

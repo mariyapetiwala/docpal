@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocPal - Doctor Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <style>
+        .status-pending { background: #fff8e1; color: #f2c94c; border: 1px solid #ffecb3; }
+        .status-accepted { background: #e6f7ed; color: #27ae60; border: 1px solid #c3e6cb; }
+        .status-declined { background: #fdeaea; color: #eb5757; border: 1px solid #f5c6cb; }
+        .status-rescheduled { background: #eef2ff; color: #2f80ed; border: 1px solid #c5d0f1; }
+
+        /* Chat Styles */
+        .chat-container { height: 400px; overflow-y: auto; padding: 10px; background: #f8fafc; border-radius: 12px; margin-bottom: 1rem; display: flex; flex-direction: column; gap: 5px; }
+        .message { max-width: 60%; padding: 10px; margin: 5px; border-radius: 10px; font-size: 0.9rem; line-height: 1.4; position: relative; }
+        
+        /* Patient → Right */
+        .patient { align-self: flex-end; background-color: #007bff; color: white; }
+        
+        /* Doctor → Left */
+        .doctor { align-self: flex-start; background-color: #e5e5ea; color: black; }
+        
+        .msg-time { font-size: 0.7rem; opacity: 0.7; margin-top: 4px; display: block; }
+        
+        .chat-input-group { display: flex; gap: 10px; }
+        .chat-input { flex: 1; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; outline: none; }
+        .chat-input:focus { border-color: #2f80ed; }
+        
+        .btn-send { background: #2f80ed; color: white; border: none; width: 45px; height: 45px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        .btn-action {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-accept { background: #27ae60; color: white; }
+        .btn-accept:hover { background: #219150; transform: translateY(-2px); }
+        .btn-decline { background: #eb5757; color: white; }
+        .btn-decline:hover { background: #d43f3f; transform: translateY(-2px); }
+        .btn-reschedule { background: #2f80ed; color: white; }
+        .btn-reschedule:hover { background: #1c66d1; transform: translateY(-2px); }
+
+        .appointment-actions {
+            display: flex;
+            gap: 10px;
+        }
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none; /* Hidden by default */
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .modal-header h3 {
+            margin-bottom: 1rem;
+            color: #1f2a44;
+        }
+        .modal-body textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            min-height: 100px;
+            margin-bottom: 1.5rem;
+            font-family: inherit;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="nav-logo-icon"><i class="fa-solid fa-stethoscope"></i></div>
+            <span class="nav-title">DocPal <span style="font-size:0.75rem; background:#f0fdf4; color:#16a34a; padding:3px 10px; border-radius:12px; font-weight:700; margin-left:8px;">Doctor</span></span>
+        </div>
+        <div class="nav-right">
+            <span id="doctor-name-nav" style="font-weight:600; color:#4a5568; font-size:0.9rem; margin-right:12px;"></span>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- HEADER -->
+    <header class="header">
+        <h1 class="header-title" id="welcomeText">Welcome, Doctor</h1>
+        <p class="header-subtitle">Here is your patient management overview.</p>
+    </header>
+
+    <!-- DASHBOARD MAIN -->
+    <main class="container">
+
+        <div class="card-row">
+            <!-- My Patients -->
+            <div class="card" onclick="showModule('patients')" style="cursor: pointer;">
+                <div class="icon-box blue"><i class="fa-solid fa-users"></i></div>
+                <h3 class="card-title">My Patients</h3>
+                <p class="card-desc">View assigned patients</p>
+            </div>
+            <!-- Today's Appointments -->
+            <div class="card" onclick="showModule('appointments')" style="cursor: pointer;">
+                <div class="icon-box green"><i class="fa-solid fa-calendar-check"></i></div>
+                <h3 class="card-title">Today's Appointments</h3>
+                <p class="card-desc">Manage your schedule</p>
+            </div>
+            <!-- Medical Reports -->
+            <div class="card" onclick="showModule('reports')" style="cursor: pointer;">
+                <div class="icon-box purple"><i class="fa-solid fa-file-medical"></i></div>
+                <h3 class="card-title">Medical Reports</h3>
+                <p class="card-desc">Review and update records</p>
+            </div>
+            <!-- Consultations -->
+            <div class="card" onclick="showModule('consultations')" style="cursor: pointer;">
+                <div class="icon-box cyan"><i class="fa-solid fa-comments"></i></div>
+                <h3 class="card-title">Consultations</h3>
+                <p class="card-desc">Pending consultation requests</p>
+            </div>
+            <!-- Profile Settings -->
+            <div class="card" onclick="openProfileModal()" style="cursor: pointer;">
+                <div class="icon-box blue"><i class="fa-solid fa-user-gear"></i></div>
+                <h3 class="card-title">Profile Settings</h3>
+                <p class="card-desc">Update your UPI & Profile</p>
+            </div>
+        </div>
+
+        <!-- STATS ROW -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <h4 class="stat-title">Patients Total</h4>
+                    <i class="fa-solid fa-user-injured stat-icon"></i>
+                </div>
+                <div class="stat-number" id="total-patients-count">0</div>
+                <p class="stat-desc">Unique patients</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <h4 class="stat-title">Appointments</h4>
+                    <i class="fa-regular fa-clock stat-icon"></i>
+                </div>
+                <div class="stat-number" id="total-appointments-count">0</div>
+                <p class="stat-desc">Total handled</p>
+            </div>
+        <!-- APPOINTMENTS SECTION -->
+        <section class="appointments-section">
+            <h2 class="header-title" id="module-title" style="margin-top: 2.5rem; margin-bottom: 1.5rem;">Total Handle Overview</h2>
+            <div id="appointments-list" class="appointments-container">
+                <div style="text-align: center; padding: 3rem; color: #6b7a99;">
+                    <i class="fa-solid fa-sync fa-spin"></i> Loading appointments...
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- DECLINE MODAL -->
+    <div id="decline-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Decline Appointment</h3>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 0.9rem; color: #6b7a99; margin-bottom: 0.8rem;">Please provide a reason (optional):</p>
+                <textarea id="decline-reason" placeholder="e.g., Doctor unavailable at this time..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="logout-btn" onclick="closeDeclineModal()">Cancel</button>
+                <button class="submit-btn" id="confirm-decline-btn" style="width: auto; padding: 8px 24px;">Confirm Decline</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESCHEDULE MODAL -->
+    <div id="reschedule-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Reschedule Appointment</h3>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 0.9rem; color: #6b7a99; margin-bottom: 1rem;">Choose a new date and time:</p>
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    <div class="form-group">
+                        <label style="font-size:0.8rem; font-weight:700;">New Date</label>
+                        <input type="date" id="res-date" class="form-control" style="width:100%;">
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size:0.8rem; font-weight:700;">New Time Slot</label>
+                        <input type="time" id="res-time" class="form-control" style="width:100%;">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="margin-top: 1.5rem;">
+                <button class="logout-btn" onclick="closeRescheduleModal()">Cancel</button>
+                <button class="submit-btn" id="confirm-reschedule-btn" style="width: auto; padding: 8px 24px; background: #2f80ed;">Confirm Reschedule</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEALTH RECORDS MODAL -->
+    <div id="health-records-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content" style="max-width: 600px; width:90%; background:white; border-radius:20px; padding:2rem; max-height:90vh; overflow-y:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                <h3 style="color:#1f2a44;">Patient Health Records</h3>
+                <span id="patient-record-name" style="font-size: 0.9rem; color: #6b7a99;"></span>
+            </div>
+            <div id="patient-records-body">
+                <div style="text-align: center; padding: 2rem; color: #6b7a99;">Loading history...</div>
+            </div>
+            <div style="margin-top:1.5rem; text-align:right;">
+                <button class="logout-btn" onclick="closeHealthModal()"><i class="fa-solid fa-xmark"></i> Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHAT MODAL -->
+    <div id="chat-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3>Private Consultation</h3>
+                <span id="chat-patient-name" style="font-size: 0.9rem; color: #6b7a99;">Patient: Khushi</span>
+            </div>
+            <div class="modal-body">
+                <div id="chat-history" class="chat-container">
+                    <!-- Messages will load here -->
+                    <div style="text-align: center; margin-top: 100px; color: #6b7a99;">Opening chat session...</div>
+                </div>
+                <div class="chat-input-group">
+                    <input type="text" id="chat-msg-input" class="chat-input" placeholder="Type your reply...">
+                    <button class="btn-send" onclick="sendChatReply()"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="logout-btn" onclick="closeChat()">Close Conversation</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE MODAL -->
+    <div id="profile-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3>Profile Settings</h3>
+                <p style="font-size: 0.8rem; color: #6b7a99;">Update your professional details</p>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="font-size:0.85rem; font-weight:700; color:#4a5568; display:block; margin-bottom:5px;">UPI ID (for payments)</label>
+                    <input type="text" id="profile-upi-id" class="form-control" placeholder="e.g. doctor@okaxis" style="width:100%; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
+                    <p style="font-size:0.75rem; color:#64748b; margin-top:5px;"><i class="fa-solid fa-shield-halved"></i> Required to accept appointments</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="logout-btn" onclick="closeProfileModal()">Cancel</button>
+                <button class="submit-btn" onclick="saveProfile()" style="width: auto; padding: 8px 24px; background: #2f80ed;">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auth guard
+        const userId = localStorage.getItem('userId');
+        const userName = localStorage.getItem('userName');
+        const userRole = localStorage.getItem('userRole');
+
+        
+        if (!userId || userRole !== 'doctor') {
+            window.location.href = 'doctor-login.html';
+        }
+        const doctor = { id: userId, name: userName };
+
+        document.getElementById("welcomeText").innerText = "Hi " + localStorage.getItem("userName");
+        document.getElementById('doctor-name-nav').innerText = `Dr. ${doctor.name}`;
+
+        // Fetch and Render Appointments
+        async function loadAppointments() {
+            const listContainer = document.getElementById('appointments-list');
+            try {
+                const response = await fetch(`api/get-doctor-appointments.php?doctor_id=${doctor.id}`);
+                const data = await response.json();
+                if (data.status === 'success') {
+                    renderAppointments(data.appointments);
+                    document.getElementById('total-appointments-count').innerText = data.appointments.length;
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        async function loadMyPatients() {
+            const listContainer = document.getElementById('appointments-list');
+            try {
+                const res = await fetch(`api/get-my-patients.php?doctor_id=${doctor.id}`);
+                const data = await res.json();
+                if (data.status === 'success') {
+                    document.getElementById('total-patients-count').innerText = data.patients.length;
+                    renderPatients(data.patients);
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        async function loadUpcoming() {
+            const listContainer = document.getElementById('appointments-list');
+            try {
+                const res = await fetch(`api/get-upcoming-appointments.php?doctor_id=${doctor.id}`);
+                const data = await res.json();
+                if (data.status === 'success') {
+                    renderUpcoming(data.appointments);
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        async function loadReports() {
+            const listContainer = document.getElementById('appointments-list');
+            try {
+                const res = await fetch(`api/get-reports-for-doctor.php?doctor_id=${doctor.id}`);
+                const data = await res.json();
+                if (data.status === 'success') {
+                    if (data.reports.length === 0) {
+                        listContainer.innerHTML = '<div style="text-align: center; padding: 3rem; color: #6b7a99;">No medical reports available.</div>';
+                        return;
+                    }
+                    listContainer.innerHTML = data.reports.map(r => `
+                        <div class="appointment-item">
+                            <div class="appointment-info">
+                                <h4 style="font-size:1.1rem; color:#1f2a44;">👤 Patient: ${r.patient_name}</h4>
+                                <p style="color:#eb5757; font-weight:700;"><i class="fa-solid fa-notes-medical" style="width:20px;"></i> Diagnosis: ${r.diagnosis}</p>
+                                <p style="color:#6b7a99;"><i class="fa-solid fa-clock" style="width:20px;"></i> Uploaded: ${r.upload_date}</p>
+                            </div>
+                            <button class="btn-action btn-reschedule" onclick="window.open('${r.file_path}', '_blank')">
+                                <i class="fa-solid fa-file-pdf"></i> View Report
+                            </button>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        async function loadConsultations() {
+            const listContainer = document.getElementById('appointments-list');
+            try {
+                const res = await fetch(`api/get-consultations-for-doctor.php?doctor_id=${doctor.id}`);
+                const data = await res.json();
+                if (data.status === 'success') {
+                    if (data.consultations.length === 0) {
+                        listContainer.innerHTML = '<div style="text-align: center; padding: 3rem; color: #6b7a99;">No active consultations found.</div>';
+                        return;
+                    }
+                    listContainer.innerHTML = data.consultations.map(c => `
+                        <div class="appointment-item">
+                            <div class="appointment-info">
+                                <h4 style="font-size:1.1rem; color:#1f2a44;">👤 Patient: ${c.patientName}</h4>
+                                <p style="color:#6b7a99;">Ongoing consultation via private chat.</p>
+                            </div>
+                            <button class="btn-action btn-reschedule" onclick="openChat(${c.appointmentId}, ${c.patientId}, '${c.patientName}')">
+                                <i class="fa-solid fa-comments"></i> Open Chat
+                            </button>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        function showModule(type) {
+            const title = document.getElementById('module-title');
+            const listContainer = document.getElementById('appointments-list');
+            listContainer.innerHTML = '<div style="text-align: center; padding: 3rem; color: #6b7a99;"><i class="fa-solid fa-sync fa-spin"></i> Loading...</div>';
+
+            if (type === 'patients') {
+                title.innerText = 'My Patients Base';
+                loadMyPatients();
+            } else if (type === 'appointments') {
+                title.innerText = 'General Schedule Overview';
+                loadAppointments();
+            } else if (type === 'reports') {
+                title.innerText = 'Medical Reports Management';
+                loadReports();
+            } else if (type === 'consultations') {
+                title.innerText = 'Pending Consultations';
+                loadConsultations();
+            }
+        }
+
+        async function loadMyPatients() {
+            const container = document.getElementById('patients-list');
+            try {
+                const res = await fetch(`api/get-my-patients.php?doctor_id=${doctor.id}`);
+                const data = await res.json();
+                if (data.status === 'success') {
+                    document.getElementById('total-patients-count').innerText = data.patients.length;
+                    if (data.patients.length === 0) {
+                        container.innerHTML = '<div style="text-align:center; padding:1.5rem; color:#6b7a99;">No patients yet.</div>';
+                        return;
+                    }
+                    container.innerHTML = data.patients.map(p => `
+                        <div class="appointment-item" style="padding: 15px; margin-bottom: 10px;">
+                            <div class="appointment-info">
+                                <h4 style="font-size:1rem; color:#1f2a44;">${p.name}</h4>
+                                <p style="font-size:0.8rem; color:#6b7a99;"><i class="fa-solid fa-calendar-check"></i> Last: ${p.last_appointment}</p>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        async function loadUpcoming() {
+            const container = document.getElementById('upcoming-list');
+            try {
+                const res = await fetch(`api/get-upcoming-appointments.php?doctor_id=${doctor.id}`);
+                const data = await res.json();
+                if (data.status === 'success') {
+                    if (data.appointments.length === 0) {
+                        container.innerHTML = '<div style="text-align:center; padding:1.5rem; color:#6b7a99;">No upcoming sessions.</div>';
+                        return;
+                    }
+                    container.innerHTML = data.appointments.map(a => `
+                        <div class="appointment-item" style="padding: 15px; margin-bottom: 10px;">
+                            <div class="appointment-info">
+                                <h4 style="font-size:1rem; color:#1f2a44;">${a.patientName}</h4>
+                                <p style="font-size:0.8rem; color:#6b7a99;"><i class="fa-solid fa-calendar-day"></i> ${a.date} | ${a.time}</p>
+                            </div>
+                            <button class="btn-action btn-reschedule" style="padding: 5px 12px; font-size:0.7rem;" onclick="setReminder(${a.id})">
+                                <i class="fa-solid fa-bell"></i> Set Reminder
+                            </button>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        async function setReminder(apptId) {
+            try {
+                const res = await fetch('api/set-reminder.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ appointment_id: apptId, doctor_id: doctor.id })
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    alert('Reminder locked! We will alert you 24h before this appointment.');
+                }
+            } catch (err) { alert('Failed to lock reminder.'); }
+        }
+
+        // New Reminder Alert Check
+        async function checkReminders() {
+            try {
+                const res = await fetch(`api/get-reminders.php?doctor_id=${doctor.id}`);
+                const data = await res.json();
+                if (data.status === 'success' && data.reminders.length > 0) {
+                    data.reminders.forEach(rem => {
+                        alert(`⏰ Reminder: You have an appointment with ${rem.patientName} tomorrow at ${rem.time}!`);
+                    });
+                }
+            } catch(e) {}
+        }
+
+        // Initialize
+        showModule('appointments'); // Default view
+        checkReminders();
+
+        function renderPatients(patients) {
+            const listContainer = document.getElementById('appointments-list');
+            if (patients.length === 0) {
+                listContainer.innerHTML = `<div style="text-align: center; padding: 3rem; color: #6b7a99; background: white; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">No unique patients found in history.</div>`;
+                return;
+            }
+            listContainer.innerHTML = patients.map(p => `
+                <div class="appointment-item">
+                    <div class="appointment-info">
+                        <h4 style="font-size:1.1rem; color:#1f2a44;">👤 ${p.name}</h4>
+                        <p style="color:#6b7a99;"><i class="fa-solid fa-envelope" style="width:20px;"></i> ${p.email}</p>
+                        <p style="color:#27ae60; font-weight:700;"><i class="fa-solid fa-calendar-check" style="width:20px;"></i> Last Visit: ${p.last_appointment}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderUpcoming(appointments) {
+            const listContainer = document.getElementById('appointments-list');
+            if (appointments.length === 0) {
+                listContainer.innerHTML = `<div style="text-align: center; padding: 3rem; color: #6b7a99; background: white; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">No upcoming accepted appointments.</div>`;
+                return;
+            }
+            listContainer.innerHTML = appointments.map(app => `
+                <div class="appointment-item">
+                    <div class="appointment-info">
+                        <h4 style="font-size:1.1rem; color:#1f2a44;">${app.patientName}</h4>
+                        <p><i class="fa-solid fa-calendar-day" style="width: 20px;"></i> ${app.date}</p>
+                        <p style="color:#2f80ed; font-weight:700;"><i class="fa-solid fa-clock" style="width: 20px;"></i> ${app.time}</p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <button class="btn-action btn-reschedule" style="padding: 5px 12px; font-size:0.75rem;" onclick="setReminder(${app.id})">
+                            <i class="fa-solid fa-bell"></i> Set Reminder
+                        </button>
+                        <div class="appointment-status status-accepted">Confirmed</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAppointments(appointments) {
+            const listContainer = document.getElementById('appointments-list');
+            if (appointments.length === 0) {
+                listContainer.innerHTML = `<div style="text-align: center; padding: 3rem; color: #6b7a99; background: white; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">No appointments found.</div>`;
+                return;
+            }
+
+            listContainer.innerHTML = appointments.map(app => {
+                let statusClass = `status-${app.status}`;
+                
+                let actionHtml = '';
+                if (app.status === 'pending') {
+                    actionHtml = `
+                        <div class="appointment-actions">
+                            <button class="btn-action btn-accept" onclick="updateStatus(${app.id}, 'accepted')">
+                                <i class="fa-solid fa-check"></i> Accept
+                            </button>
+                            <button class="btn-action btn-decline" onclick="openDeclineModal(${app.id})">
+                                <i class="fa-solid fa-xmark"></i> Decline
+                            </button>
+                            <button class="btn-action btn-reschedule" onclick="openRescheduleModal(${app.id})">
+                                <i class="fa-solid fa-clock"></i> Reschedule
+                            </button>
+                        </div>
+                    `;
+                }
+
+                let timeInfo = `<p><i class="fa-solid fa-clock" style="width: 20px;"></i> ${app.time}</p>`;
+                if (app.status === 'rescheduled') {
+                    timeInfo = `<p style="color:#2f80ed; font-weight:700;"><i class="fa-solid fa-clock" style="width: 20px;"></i> ${app.reschedule_date} at ${app.reschedule_time}</p>`;
+                }
+
+                return `
+                    <div class="appointment-item">
+                        <div class="appointment-info">
+                            <h4 style="font-size:1.1rem; color:#1f2a44;">${app.patientName}</h4>
+                            <p><i class="fa-solid fa-calendar-day" style="width: 20px;"></i> ${app.date}</p>
+                            ${timeInfo}
+                            <p style="font-size: 0.85rem; color: #64748b; margin-top: 5px;">
+                                <i class="fa-solid fa-note-sticky" style="width: 20px;"></i> <strong>Reason:</strong> ${app.reason || 'N/A'}
+                            </p>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 10px; align-items: flex-end;">
+                            <div class="appointment-status ${statusClass}">${app.status.toUpperCase()}</div>
+                            
+                            <!-- Payment Status Badge -->
+                            ${app.status === 'accepted' ? `
+                                <div style="font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; 
+                                    ${app.payment_status === 'paid' ? 'background:#ecfdf5; color:#059669;' : 'background:#fff7ed; color:#d97706;'}">
+                                    <i class="fa-solid ${app.payment_status === 'paid' ? 'fa-circle-check' : 'fa-hourglass-half'}"></i>
+                                    ${app.payment_status === 'paid' ? 'Payment Done' : 'Pending Payment'}
+                                </div>
+                            ` : ''}
+                            
+                            <!-- New Health Records Button -->
+                            <button class="btn-action" style="background:#f1f5f9; color:#475569; padding: 6px 12px; font-size: 0.75rem;" onclick="openHealthModal(${app.patientId}, '${app.patientName}')">
+                                <i class="fa-solid fa-folder-open"></i> Patient Records
+                            </button>
+
+                            ${actionHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Action Functions
+        let currentAppointmentId = null;
+
+        async function updateStatus(id, status, reason = '', resDate = '', resTime = '') {
+            try {
+                const response = await fetch('api/update-appointment.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        appointment_id: id, 
+                        status, 
+                        reason, 
+                        reschedule_date: resDate, 
+                        reschedule_time: resTime 
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.status === 'success') {
+                    loadAppointments(); // Refresh list
+                    if (status === 'declined') closeDeclineModal();
+                    if (status === 'rescheduled') closeRescheduleModal();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Failed to update appointment.');
+            }
+        }
+
+        function openDeclineModal(id) {
+            currentAppointmentId = id;
+            document.getElementById('decline-modal').style.display = 'flex';
+            document.getElementById('decline-reason').value = '';
+        }
+
+        function closeDeclineModal() {
+            document.getElementById('decline-modal').style.display = 'none';
+            currentAppointmentId = null;
+        }
+
+        document.getElementById('confirm-decline-btn').onclick = function() {
+            const reason = document.getElementById('decline-reason').value.trim();
+            updateStatus(currentAppointmentId, 'declined', reason);
+        };
+
+        function openRescheduleModal(id) {
+            currentAppointmentId = id;
+            document.getElementById('reschedule-modal').style.display = 'flex';
+            document.getElementById('res-date').value = '';
+            document.getElementById('res-time').value = '';
+        }
+
+        function closeRescheduleModal() {
+            document.getElementById('reschedule-modal').style.display = 'none';
+            currentAppointmentId = null;
+        }
+
+        document.getElementById('confirm-reschedule-btn').onclick = function() {
+            const resDate = document.getElementById('res-date').value;
+            const resTime = document.getElementById('res-time').value;
+            if (!resDate || !resTime) {
+                alert('Please select both new date and time.');
+                return;
+            }
+            updateStatus(currentAppointmentId, 'rescheduled', '', resDate, resTime);
+        };
+
+        // Initialize
+        // REMOVED loadAppointments(); // showModule already handles this
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        // Chat System Logic
+        let chatInterval = null;
+        let activeChatData = null;
+
+        function openChat(apptId, patientId, patientName) {
+            activeChatData = { apptId, patientId, patientName };
+            document.getElementById('chat-patient-name').innerText = `Patient: ${patientName}`;
+            document.getElementById('chat-modal').style.display = 'flex';
+            document.getElementById('chat-history').innerHTML = '<div style="text-align: center; margin-top: 100px; color: #6b7a99;">Opening chat session...</div>';
+            
+            fetchMessages();
+            chatInterval = setInterval(fetchMessages, 3000); // Poll every 3s
+        }
+
+        function closeChat() {
+            document.getElementById('chat-modal').style.display = 'none';
+            clearInterval(chatInterval);
+            activeChatData = null;
+        }
+
+        async function fetchMessages() {
+            if (!activeChatData) return;
+            try {
+                const res = await fetch(`api/get-messages.php?appointment_id=${activeChatData.apptId}&user_id=${doctor.id}&role=doctor`);
+                const data = await res.json();
+                if (data.status === 'success') {
+                    renderMessages(data.messages);
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        function renderMessages(messages) {
+            const history = document.getElementById('chat-history');
+            
+            if (messages.length === 0) {
+                history.innerHTML = '<div style="text-align: center; margin-top: 100px; color: #6b7a99;">No messages yet. Send a greeting!</div>';
+                return;
+            }
+
+            history.innerHTML = messages.map(m => `
+                <div class="message ${m.sender}">
+                    ${m.message}
+                    <span class="msg-time" style="opacity:0.6; font-size:0.65rem; display:block; margin-top:4px;">${m.timestamp.split(' ')[1]}</span>
+                </div>
+            `).join('');
+
+            // WhatsApp Style Auto Scroll
+            history.scrollTop = history.scrollHeight;
+        }
+
+        async function sendChatReply() {
+            const input = document.getElementById('chat-msg-input');
+            const msg = input.value.trim();
+            if (!msg || !activeChatData) return;
+
+            try {
+                const res = await fetch('api/send-message.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        appointment_id: activeChatData.apptId,
+                        patient_id: activeChatData.patientId,
+                        doctor_id: doctor.id,
+                        sender: 'doctor',
+                        message: msg
+                    })
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    input.value = '';
+                    fetchMessages();
+                }
+            } catch (err) { alert('Failed to send message.'); }
+        }
+
+        // Health Records Logic for Doctor
+        async function openHealthModal(pid, pname) {
+            const modal = document.getElementById('health-records-modal');
+            const body = document.getElementById('patient-records-body');
+            document.getElementById('patient-record-name').innerText = `Patient: ${pname}`;
+            modal.style.display = 'flex';
+            body.innerHTML = '<div style="text-align: center; padding: 2rem; color: #6b7a99;"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div>';
+
+            try {
+                const res = await fetch(`api/get-health-records.php?patient_id=${pid}`);
+                const records = await res.json();
+
+                if (records.length === 0) {
+                    body.innerHTML = '<div style="text-align: center; padding: 2rem; color: #6b7a99;">No health records available for this patient.</div>';
+                    return;
+                }
+
+                body.innerHTML = records.map(r => `
+                    <div style="border-bottom: 1px solid #f1f5f9; padding: 15px 0; display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <span style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:${r.type==='report'?'#2563eb':'#16a34a'}; border:1px solid; padding:2px 6px; border-radius:4px;">${r.type}</span>
+                            <h4 style="margin:5px 0; color:#1f2a44;">${r.title}</h4>
+                            <p style="font-size:0.8rem; color:#64748b; margin:0;">${new Date(r.upload_date).toDateString()}</p>
+                        </div>
+                        <button class="btn-action" style="background:#2f80ed; color:white; padding:5px 10px; font-size:0.7rem;" onclick="window.open('${r.file_path}', '_blank')">
+                            <i class="fa-solid fa-eye"></i> View
+                        </button>
+                    </div>
+                `).join('');
+
+            } catch (e) {
+                body.innerHTML = '<p style="color:red; text-align:center;">Error loading records.</p>';
+            }
+        }
+
+        function closeHealthModal() {
+            document.getElementById('health-records-modal').style.display = 'none';
+        }
+
+        // Profile Logic
+        async function openProfileModal() {
+            try {
+                const res = await fetch(`api/get-doctor-profile.php?doctor_id=${doctor.id}`);
+                const data = await res.json();
+                if (data.status === 'success') {
+                    document.getElementById('profile-upi-id').value = data.doctor.upi_id || '';
+                }
+                document.getElementById('profile-modal').style.display = 'flex';
+            } catch (err) { alert('Failed to load profile.'); }
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').style.display = 'none';
+        }
+
+        async function saveProfile() {
+            const upiId = document.getElementById('profile-upi-id').value.trim();
+            if (!upiId) return alert('UPI ID is required to receive payments.');
+
+            try {
+                const res = await fetch('api/update-doctor-profile.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ doctor_id: doctor.id, upi_id: upiId })
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    alert('Profile updated! You can now accept appointments.');
+                    closeProfileModal();
+                } else {
+                    alert(data.message);
+                }
+            } catch (err) { alert('Failed to update profile.'); }
+        }
+    </script>
+</body>
+</html>

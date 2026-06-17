@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart Symptom Checker - Step 3</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            background-color: #f4f7fe;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .top-nav {
+            padding: 20px;
+            position: absolute;
+            top: 0; left: 0;
+        }
+        .top-nav button {
+            background: none; border: none; color: #64748b; font-weight: 600; font-size: 1rem; cursor: pointer; display: flex; align-items: center; gap: 8px; font-family: 'Inter', sans-serif;
+        }
+        .top-nav button:hover { color: #1e293b; }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background: #e2e8f0;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 66%; /* Step 3 */
+            background: linear-gradient(90deg, #4f46e5, #3b82f6);
+            transition: width 0.5s ease;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 70px 20px 40px;
+        }
+
+        /* Step Indicator */
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        .pill {
+            padding: 10px 20px;
+            border-radius: 25px;
+            background: white;
+            color: #64748b;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .pill.active {
+            background: #eff6ff;
+            color: #3b82f6;
+            border-color: #bfdbfe;
+        }
+
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 10px; }
+
+        /* Sections */
+        .section-box {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            border: 1px solid #f1f5f9;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        /* Single-select Cards */
+        .card-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .radio-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 25px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            background: white;
+            font-weight: 600;
+            color: #475569;
+            font-size: 1rem;
+            flex: 1;
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .radio-card:hover {
+            border-color: #cbd5e1;
+            background: #f8fafc;
+        }
+
+        /* HIGHLIGHT STATE (No checkbox styling) */
+        .radio-card.selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            color: #1e3a8a;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Analyze Button */
+        div.action-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+        .btn-analyze {
+            background: linear-gradient(135deg, #a855f7, #818cf8);
+            color: white;
+            border: none;
+            padding: 16px 45px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(168, 85, 247, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .btn-analyze:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(168, 85, 247, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP PROGRESS BAR -->
+    <div class="progress-container">
+        <div class="progress-fill"></div>
+    </div>
+
+    <div class="top-nav">
+        <button onclick="window.location.href='symptom-step-2.html'"><i class="fa-solid fa-arrow-left"></i> Back</button>
+    </div>
+
+    <div class="container">
+        
+        <!-- STEP INDICATOR -->
+        <div class="step-indicator">
+            <div class="pill active"><i class="fa-solid fa-child"></i> 1. Body Area</div>
+            <div class="pill active"><i class="fa-solid fa-clipboard-list"></i> 2. Symptoms</div>
+            <div class="pill active"><i class="fa-solid fa-microscope"></i> 3. Evaluation</div>
+            <div class="pill"><i class="fa-solid fa-file-medical"></i> 4. Result</div>
+        </div>
+
+        <div class="header">
+            <h1>Additional Evaluation</h1>
+            <p style="color:#64748b;">A few more details to improve accuracy</p>
+        </div>
+
+        <!-- SECTION 1: Duration -->
+        <div class="section-box">
+            <div class="section-header">
+                <i class="fa-regular fa-clock" style="color:#3b82f6;"></i> Duration of symptoms?
+            </div>
+            <div class="card-grid" id="duration-group">
+                <div class="radio-card" onclick="selectRadio(this, 'duration')">1–2 days</div>
+                <div class="radio-card" onclick="selectRadio(this, 'duration')">3–7 days</div>
+                <div class="radio-card" onclick="selectRadio(this, 'duration')">More than a week</div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: Severity -->
+        <div class="section-box">
+            <div class="section-header">
+                <i class="fa-solid fa-arrow-trend-up" style="color:#f97316;"></i> Severity Level?
+            </div>
+            <div class="card-grid" id="severity-group">
+                <div class="radio-card" onclick="selectRadio(this, 'severity')">Mild</div>
+                <div class="radio-card" onclick="selectRadio(this, 'severity')">Moderate</div>
+                <div class="radio-card" onclick="selectRadio(this, 'severity')">Severe</div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: Condition -->
+        <div class="section-box">
+            <div class="section-header">
+                <i class="fa-solid fa-heart-pulse" style="color:#a855f7;"></i> Existing medical condition?
+            </div>
+            <div class="card-grid" id="condition-group">
+                <div class="radio-card" onclick="selectRadio(this, 'condition')">Diabetes</div>
+                <div class="radio-card" onclick="selectRadio(this, 'condition')">Hypertension</div>
+                <div class="radio-card" onclick="selectRadio(this, 'condition')">None</div>
+                <div class="radio-card" onclick="selectRadio(this, 'condition')">Other</div>
+            </div>
+        </div>
+
+        <!-- ANALYZE ACTION -->
+        <div class="action-row">
+            <button class="btn-analyze" onclick="saveAndAnalyze()"><i class="fa-solid fa-bolt"></i> Analyze Symptoms</button>
+        </div>
+
+    </div>
+
+    <script>
+        // State storage
+        const state = {
+            duration: null,
+            severity: null,
+            condition: null
+        };
+
+        // Single Select Logic
+        function selectRadio(element, category) {
+            // Remove 'selected' from all siblings
+            const parent = element.parentElement;
+            const siblings = parent.querySelectorAll('.radio-card');
+            siblings.forEach(s => s.classList.remove('selected'));
+            
+            // Highlight this one
+            element.classList.add('selected');
+            
+            // Save state internally
+            state[category] = element.innerText.trim();
+        }
+
+        // On Submit
+        function saveAndAnalyze() {
+            // Validation
+            if(!state.duration || !state.severity || !state.condition) {
+                alert("Please complete every evaluation section.");
+                return;
+            }
+
+            // Save to localStorage
+            localStorage.setItem('duration', state.duration);
+            localStorage.setItem('severity', state.severity);
+            localStorage.setItem('condition', state.condition);
+            
+            // Proceed to Loader/Result screen
+            window.location.href = 'symptom-step-4.html';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+{
+  "diseases": [
+    {
+      "name": "Heart Attack",
+      "specialist": "Cardiologist",
+      "emergency": true,
+      "body_area": "heart",
+      "symptoms": {
+        "specific": {
+          "Chest pain": 5,
+          "Shortness of breath": 5,
+          "Pain in left arm": 5,
+          "Tightness in chest": 5,
+          "Sweating": 4,
+          "Nausea": 4,
+          "Dizziness": 4,
+          "Jaw pain": 4
+        },
+        "common": {
+          "Fatigue": 2,
+          "Anxiety": 2,
+          "Weakness": 2,
+          "Restlessness": 1,
+          "Mild headache": 1
+        }
+      }
+    },
+    {
+      "name": "Diabetes",
+      "specialist": "Endocrinologist",
+      "emergency": false,
+      "body_area": "endocrine",
+      "symptoms": {
+        "specific": {
+          "Frequent urination": 5,
+          "Increased thirst": 5,
+          "Increased hunger": 5,
+          "Blurred vision": 4,
+          "Slow healing wounds": 4,
+          "Tingling feet": 4,
+          "Weight loss": 4,
+          "Dry mouth": 4
+        },
+        "common": {
+          "Fatigue": 2,
+          "Irritability": 2,
+          "Weakness": 2,
+          "Headache": 1,
+          "Sweating": 1
+        }
+      }
+    },
+    {
+      "name": "Asthma",
+      "specialist": "Pulmonologist",
+      "emergency": true,
+      "body_area": "lungs",
+      "symptoms": {
+        "specific": {
+          "Shortness of breath": 5,
+          "Wheezing": 5,
+          "Chest tightness": 5,
+          "Night coughing": 4,
+          "Breathing difficulty": 4,
+          "Rapid breathing": 4,
+          "Chest pressure": 4
+        },
+        "common": {
+          "Fatigue": 2,
+          "Anxiety": 2,
+          "Sleep issues": 2,
+          "Weakness": 1,
+          "Mild cough": 1
+        }
+      }
+    },
+    {
+      "name": "Migraine",
+      "specialist": "Neurologist",
+      "emergency": false,
+      "body_area": "brain",
+      "symptoms": {
+        "specific": {
+          "Severe headache": 5,
+          "Throbbing pain": 5,
+          "Light sensitivity": 5,
+          "Sound sensitivity": 4,
+          "Nausea": 4,
+          "Vomiting": 4,
+          "Blurred vision": 4
+        },
+        "common": {
+          "Fatigue": 2,
+          "Mood swings": 2,
+          "Neck stiffness": 2,
+          "Dizziness": 1,
+          "Irritability": 1
+        }
+      }
+    },
+    {
+      "name": "Food Poisoning",
+      "specialist": "General Physician",
+      "emergency": true,
+      "body_area": "stomach",
+      "symptoms": {
+        "specific": {
+          "Vomiting": 5,
+          "Diarrhea": 5,
+          "Stomach cramps": 5,
+          "Nausea": 4,
+          "Fever": 4,
+          "Dehydration": 4,
+          "Weakness": 4
+        },
+        "common": {
+          "Headache": 2,
+          "Fatigue": 2,
+          "Body pain": 2,
+          "Loss of appetite": 1,
+          "Sweating": 1
+        }
+      }
+    },
+    {
+      "name": "Dengue",
+      "specialist": "General Physician",
+      "emergency": true,
+      "body_area": "default",
+      "symptoms": {
+        "specific": {
+          "High fever": 5,
+          "Severe headache": 5,
+          "Joint pain": 5,
+          "Muscle pain": 4,
+          "Skin rash": 4,
+          "Eye pain": 4,
+          "Nausea": 4
+        },
+        "common": {
+          "Fatigue": 2,
+          "Vomiting": 2,
+          "Weakness": 2,
+          "Loss of appetite": 1,
+          "Sweating": 1
+        }
+      }
+    },
+    {
+      "name": "COVID-19",
+      "specialist": "Pulmonologist",
+      "emergency": true,
+      "body_area": "lungs",
+      "symptoms": {
+        "specific": {
+          "Fever": 5,
+          "Dry cough": 5,
+          "Loss of taste": 5,
+          "Loss of smell": 5,
+          "Shortness of breath": 4,
+          "Chest pain": 4,
+          "Sore throat": 4
+        },
+        "common": {
+          "Fatigue": 2,
+          "Headache": 2,
+          "Body ache": 2,
+          "Chills": 1,
+          "Weakness": 1
+        }
+      }
+    },
+    {
+      "name": "Hypertension",
+      "specialist": "Cardiologist",
+      "emergency": false,
+      "body_area": "heart",
+      "symptoms": {
+        "specific": {
+          "High blood pressure": 5,
+          "Headache": 5,
+          "Dizziness": 5,
+          "Chest pain": 4,
+          "Vision problems": 4,
+          "Nosebleeds": 4,
+          "Shortness of breath": 4
+        },
+        "common": {
+          "Fatigue": 2,
+          "Anxiety": 2,
+          "Sweating": 2,
+          "Weakness": 1,
+          "Irritability": 1
+        }
+      }
+    },
+    {
+      "name": "Gastritis",
+      "specialist": "Gastroenterologist",
+      "emergency": false,
+      "body_area": "stomach",
+      "symptoms": {
+        "specific": {
+          "Stomach pain": 5,
+          "Bloating": 5,
+          "Acidity": 5,
+          "Nausea": 4,
+          "Burning sensation": 4,
+          "Indigestion": 4,
+          "Vomiting": 4
+        },
+        "common": {
+          "Fatigue": 2,
+          "Loss of appetite": 2,
+          "Weakness": 2,
+          "Headache": 1,
+          "Anxiety": 1
+        }
+      }
+    },
+    {
+      "name": "Depression",
+      "specialist": "Psychiatrist",
+      "emergency": true,
+      "body_area": "brain",
+      "symptoms": {
+        "specific": {
+          "Persistent sadness": 5,
+          "Loss of interest": 5,
+          "Sleep disturbance": 5,
+          "Low energy": 4,
+          "Hopelessness": 4,
+          "Difficulty concentrating": 4,
+          "Suicidal thoughts": 5
+        },
+        "common": {
+          "Fatigue": 2,
+          "Irritability": 2,
+          "Appetite change": 2,
+          "Anxiety": 1,
+          "Headache": 1
+        }
+      }
+    },
+    {
+      "name": "Anxiety Disorder",
+      "specialist": "Psychiatrist",
+      "emergency": false,
+      "body_area": "brain",
+      "symptoms": {
+        "specific": {
+          "Excessive worry": 5,
+          "Restlessness": 5,
+          "Rapid heartbeat": 5,
+          "Sweating": 4,
+          "Trembling": 4,
+          "Shortness of breath": 4,
+          "Panic attacks": 5
+        },
+        "common": {
+          "Fatigue": 2,
+          "Sleep problems": 2,
+          "Irritability": 2,
+          "Headache": 1,
+          "Weakness": 1
+        }
+      }
+    },
+    {
+      "name": "Kidney Stones",
+      "specialist": "Urologist",
+      "emergency": true,
+      "body_area": "kidney",
+      "symptoms": {
+        "specific": {
+          "Severe back pain": 5,
+          "Pain during urination": 5,
+          "Blood in urine": 5,
+          "Frequent urination": 4,
+          "Nausea": 4,
+          "Vomiting": 4,
+          "Lower abdomen pain": 4
+        },
+        "common": {
+          "Fatigue": 2,
+          "Sweating": 2,
+          "Weakness": 2,
+          "Fever": 1,
+          "Chills": 1
+        }
+      }
+    },
+    {
+      "name": "Liver Disease",
+      "specialist": "Hepatologist",
+      "emergency": true,
+      "body_area": "stomach",
+      "symptoms": {
+        "specific": {
+          "Yellow skin": 5,
+          "Abdominal pain": 5,
+          "Swelling": 5,
+          "Dark urine": 4,
+          "Pale stool": 4,
+          "Nausea": 4,
+          "Chronic fatigue": 4
+        },
+        "common": {
+          "Loss of appetite": 2,
+          "Weakness": 2,
+          "Fever": 2,
+          "Itching": 1,
+          "Headache": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart Symptom Checker - Step 1</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            background-color: #f4f7fe;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .top-nav {
+            padding: 20px;
+            position: absolute;
+            top: 0; left: 0;
+        }
+        .top-nav button {
+            background: none; border: none; color: #64748b; font-weight: 600; font-size: 1rem; cursor: pointer; display: flex; align-items: center; gap: 8px; font-family: 'Inter', sans-serif;
+        }
+        .top-nav button:hover { color: #1e293b; }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            text-align: center;
+        }
+        
+        .header { margin-bottom: 40px; }
+        .header h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 10px; display:flex; align-items:center; justify-content:center; gap:12px; }
+        .header h1 i { color: #3b82f6; }
+        .header p { font-size: 1.1rem; color: #64748b; margin-top: 0; font-weight: 500;}
+        
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+        }
+        .pill {
+            padding: 10px 20px;
+            border-radius: 25px;
+            background: white;
+            color: #64748b;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+        }
+        .pill.active {
+            background: #eff6ff;
+            color: #3b82f6;
+            border-color: #bfdbfe;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .card {
+            background: white;
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 30px 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+            color: inherit;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.08);
+        }
+        .card .icon { font-size: 2.5rem; }
+        .card .label { font-weight: 700; font-size: 1.05rem; transition: color 0.3s; }
+
+        .card-heart:hover { border-color: #fca5a5; color: #ef4444; }
+        .card-brain:hover { border-color: #d8b4fe; color: #a855f7; }
+        .card-lungs:hover { border-color: #67e8f9; color: #06b6d4; }
+        .card-stomach:hover { border-color: #fdba74; color: #ea580c; }
+        .card-blood:hover { border-color: #fca5a5; color: #ef4444; }
+        .card-bones:hover { border-color: #fde047; color: #ca8a04; }
+        .card-skin:hover { border-color: #f9a8d4; color: #db2777; }
+        .card-eye:hover { border-color: #60a5fa; color: #2563eb; }
+        .card-ear:hover { border-color: #fcd34d; color: #d97706; }
+        .card-kidney:hover { border-color: #6ee7b7; color: #059669; }
+        .card-endocrine:hover { border-color: #a5b4fc; color: #4f46e5; }
+    </style>
+</head>
+<body>
+
+    <div class="top-nav" style="display: flex; gap: 20px;">
+        <button onclick="window.location.href='../index.html'"><i class="fa-solid fa-house"></i> Home</button>
+        <button onclick="window.location.href='../patient_dashboard.html'"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</button>
+    </div>
+
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1><i class="fa-solid fa-brain"></i> AI Smart Symptom Checker</h1>
+            <p>Select the affected body area</p>
+        </div>
+
+        <!-- STEP INDICATOR -->
+        <div class="step-indicator">
+            <div class="pill active"><i class="fa-solid fa-child"></i> 1. Body Area</div>
+            <div class="pill"><i class="fa-solid fa-clipboard-list"></i> 2. Symptoms</div>
+            <div class="pill"><i class="fa-solid fa-microscope"></i> 3. Evaluation</div>
+            <div class="pill"><i class="fa-solid fa-file-medical"></i> 4. Result</div>
+        </div>
+
+        <!-- BODY AREA GRID -->
+        <div class="grid">
+            <div class="card card-heart" onclick="selectSystem('heart')">
+                <div class="icon">❤️</div><div class="label">Heart</div>
+            </div>
+            <div class="card card-brain" onclick="selectSystem('brain')">
+                <div class="icon">🧠</div><div class="label">Brain</div>
+            </div>
+            <div class="card card-lungs" onclick="selectSystem('lungs')">
+                <div class="icon">🫁</div><div class="label">Lungs</div>
+            </div>
+            <div class="card card-stomach" onclick="selectSystem('stomach')">
+                <div class="icon">🍽️</div><div class="label">Stomach & Digestive</div>
+            </div>
+            <div class="card card-blood" onclick="selectSystem('blood')">
+                <div class="icon">🩸</div><div class="label">Blood</div>
+            </div>
+            <div class="card card-bones" onclick="selectSystem('bones')">
+                <div class="icon">🦴</div><div class="label">Bones & Joints</div>
+            </div>
+            <div class="card card-skin" onclick="selectSystem('skin')">
+                <div class="icon">🧴</div><div class="label">Skin</div>
+            </div>
+            <div class="card card-eye" onclick="selectSystem('eye')">
+                <div class="icon">👁️</div><div class="label">Eye</div>
+            </div>
+            <div class="card card-ear" onclick="selectSystem('ear')">
+                <div class="icon">👂</div><div class="label">Ear</div>
+            </div>
+            <div class="card card-kidney" onclick="selectSystem('kidney')">
+                <div class="icon">🧂</div><div class="label">Kidney</div>
+            </div>
+            <div class="card card-endocrine" onclick="selectSystem('endocrine')">
+                <div class="icon">🧪</div><div class="label">Endocrine</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectSystem(systemId) {
+            // Save selected system into localStorage
+            localStorage.setItem('selectedSystem', systemId);
+            // Navigate to step 2 directly
+            window.location.href = 'symptom-step-2.html';
+        }
+    </script>
+</body>
+</html>

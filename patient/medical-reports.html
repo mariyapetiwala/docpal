@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Reports - DocPal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../dashboard.css">
+
+    <style>
+        /* ── Upload Section ─────────────────────────── */
+        .upload-section {
+            max-width: 780px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .upload-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .upload-header h2 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: #1a2340;
+            margin-bottom: 8px;
+        }
+        .upload-header p {
+            color: #64748b;
+            font-size: 1rem;
+        }
+
+        /* ── Drop Zone ──────────────────────────────── */
+        .upload-box {
+            border: 2.5px dashed #93c5fd;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
+            padding: 48px 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .upload-box.dragover {
+            border-color: #2f80ed;
+            background: #e0f0ff;
+        }
+        .upload-box .upload-icon {
+            font-size: 3rem;
+            color: #2f80ed;
+            margin-bottom: 16px;
+        }
+        .upload-box p {
+            color: #475569;
+            font-size: 1rem;
+            margin: 4px 0;
+        }
+        .upload-or { color: #94a3b8 !important; font-size: 0.85rem !important; margin: 10px 0 !important; }
+        .file-name  { color: #2f80ed !important; font-weight: 600; font-size: 0.9rem !important; margin-top: 12px !important; }
+
+        /* ── Buttons ────────────────────────────────── */
+        .btn-blue {
+            background: linear-gradient(135deg, #2f80ed, #1a56c4);
+            color: #fff;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.15s;
+            margin-top: 14px;
+        }
+        .btn-blue:hover  { opacity: 0.9; transform: translateY(-1px); }
+        .btn-blue:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+        .action-row { text-align: center; margin-top: 22px; }
+
+        /* ── Loading ────────────────────────────────── */
+        .loading-state { text-align: center; margin: 44px 0; }
+        .spinner {
+            width: 58px; height: 58px;
+            border-radius: 50%;
+            border: 5px solid #e2e8f0;
+            border-top-color: #2f80ed;
+            animation: spin 0.9s linear infinite;
+            margin: 0 auto 18px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #loading-step {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #2f80ed;
+        }
+
+        /* ── Critical Alert ─────────────────────────── */
+        .critical-alert-box {
+            display: none;
+            margin: 20px 0;
+            padding: 14px 18px;
+            background: #fff5f5;
+            border-left: 5px solid #e53e3e;
+            border-radius: 10px;
+            color: #c53030;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* ── AI Summary Card ────────────────────────── */
+        #results-display { display: none; margin-top: 36px; }
+
+        .summary-card {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 4px 32px rgba(47, 128, 237, 0.10);
+            border: 1.5px solid #e0eeff;
+            overflow: hidden;
+        }
+
+        .summary-card-header {
+            background: linear-gradient(135deg, #1d4ed8 0%, #2f80ed 100%);
+            padding: 22px 28px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .summary-card-header .header-icon {
+            width: 48px; height: 48px;
+            background: rgba(255,255,255,0.18);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .summary-card-header h3 {
+            color: #fff;
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        .summary-card-header span {
+            color: rgba(255,255,255,0.75);
+            font-size: 0.82rem;
+            display: block;
+            margin-top: 3px;
+        }
+
+        .summary-card-body {
+            padding: 30px 32px;
+        }
+
+        /* Patient badge */
+        .patient-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 999px;
+            padding: 6px 16px;
+            font-size: 0.87rem;
+            color: #1d4ed8;
+            font-weight: 600;
+            margin-bottom: 22px;
+        }
+
+        /* Main summary paragraph */
+        .summary-text {
+            font-size: 1.08rem;
+            line-height: 1.82;
+            color: #1e293b;
+            background: #f8faff;
+            border-left: 4px solid #2f80ed;
+            border-radius: 0 12px 12px 0;
+            padding: 20px 22px;
+            margin-bottom: 24px;
+            font-weight: 400;
+        }
+
+        /* Recommendation pill */
+        .recommendation-box {
+            background: #f0fdf4;
+            border: 1.5px solid #bbf7d0;
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            margin-bottom: 22px;
+        }
+        .recommendation-box .rec-icon {
+            font-size: 1.2rem;
+            color: #16a34a;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .recommendation-box p {
+            margin: 0;
+            font-size: 0.95rem;
+            color: #166534;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        /* Disclaimer */
+        .disclaimer-box {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 10px;
+            padding: 13px 18px;
+            font-size: 0.82rem;
+            color: #92400e;
+            line-height: 1.6;
+        }
+        .disclaimer-box strong { color: #78350f; }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="nav-logo-icon">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+            <span class="nav-title">DocPal</span>
+        </div>
+        <div class="nav-right">
+            <button class="logout-btn" onclick="window.location.href='../patient_dashboard.html'">
+                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+            </button>
+        </div>
+    </nav>
+
+    <!-- HEADER -->
+    <header class="header">
+        <h1 class="header-title">Medical Reports</h1>
+        <p class="header-subtitle">Upload your lab report and get an instant AI-powered explanation</p>
+    </header>
+
+    <!-- MAIN SECTION -->
+    <section class="upload-section" id="report-upload-section">
+
+        <div class="upload-header">
+            <h2>AI Medical Report Analyzer</h2>
+            <p>Supports PDF, JPG, PNG — scanned or digital reports</p>
+        </div>
+
+        <!-- Drop Zone -->
+        <div class="upload-box" id="upload-box">
+            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+            <p>Drag &amp; Drop your report here</p>
+            <p class="upload-or">— or —</p>
+            <input type="file" id="report-file" accept=".pdf,.jpg,.jpeg,.png" hidden>
+            <button class="btn-blue" onclick="document.getElementById('report-file').click()">
+                <i class="fa-solid fa-folder-open"></i> Browse File
+            </button>
+            <p class="file-name" id="selected-file-name"></p>
+        </div>
+
+        <div class="action-row">
+            <button class="btn-blue" id="analyze-btn" disabled>
+                <i class="fa-solid fa-wand-magic-sparkles"></i>&nbsp; Analyze Report
+            </button>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-state" id="loading" style="display:none;">
+            <div class="spinner"></div>
+            <p id="loading-step">Initializing AI Engine...</p>
+        </div>
+
+        <!-- Critical Alert -->
+        <div class="critical-alert-box" id="critical-alert">
+            🚨 &nbsp;One or more critical values were detected. Please seek immediate medical attention.
+        </div>
+
+        <!-- ─────────────────────────────────────────── -->
+        <!-- AI SUMMARY OUTPUT                           -->
+        <!-- ─────────────────────────────────────────── -->
+        <div id="results-display">
+            <div class="summary-card">
+
+                <div class="summary-card-header">
+                    <div class="header-icon">
+                        <i class="fa-solid fa-stethoscope"></i>
+                    </div>
+                    <div>
+                        <h3>AI Simplified Report Explanation</h3>
+                        <span>Generated from your uploaded medical report</span>
+                    </div>
+                </div>
+
+                <div class="summary-card-body">
+
+                    <!-- Patient badge -->
+                    <div class="patient-badge" id="patient-badge">
+                        <i class="fa-solid fa-user-circle"></i>
+                        <span id="res-patient">Patient</span>
+                    </div>
+
+                    <!-- Main paragraph summary -->
+                    <div class="summary-text" id="res-summary-text">
+                        Your report is being analyzed…
+                    </div>
+
+                    <!-- Recommendation -->
+                    <div class="recommendation-box">
+                        <i class="fa-solid fa-circle-check rec-icon"></i>
+                        <p id="res-recommendation">Please consult your doctor for a full review.</p>
+                    </div>
+
+                    <!-- Disclaimer -->
+                    <div class="disclaimer-box">
+                        <strong>⚠️ Disclaimer:</strong> This summary is AI-generated for informational purposes only and does <strong>not</strong> replace professional medical advice. Always consult a qualified healthcare provider for diagnosis and treatment.
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+
+    <!-- AI ENGINE -->
+    <script>
+        // Auth Guard
+        if (!localStorage.getItem("isLoggedIn")) {
+            window.location.href = "../login.html";
+        }
+
+        // ── PDF.js worker ───────────────────────────────────────────────────────
+        const pdfjsLib = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
+        if (pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc =
+                'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+        }
+
+        // ── DOM refs ────────────────────────────────────────────────────────────
+        const fileInput       = document.getElementById('report-file');
+        const uploadBox       = document.getElementById('upload-box');
+        const analyzeBtn      = document.getElementById('analyze-btn');
+        const fileNameDisplay = document.getElementById('selected-file-name');
+        let selectedFile = null;
+
+        // ── File pick / drag-drop ───────────────────────────────────────────────
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                selectedFile = e.target.files[0];
+                fileNameDisplay.innerText = "📄 " + selectedFile.name;
+                analyzeBtn.disabled = false;
+            }
+        });
+        uploadBox.addEventListener('dragover',  (e) => { e.preventDefault(); uploadBox.classList.add('dragover'); });
+        uploadBox.addEventListener('dragleave', ()  => { uploadBox.classList.remove('dragover'); });
+        uploadBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadBox.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                selectedFile = e.dataTransfer.files[0];
+                fileInput.files = e.dataTransfer.files;
+                fileNameDisplay.innerText = "📄 " + selectedFile.name;
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        // ── File validation ─────────────────────────────────────────────────────
+        function validateFile(file) {
+            if (!file || file.size === 0) { alert("Unsupported or corrupted report file"); return false; }
+            const validTypes = ['application/pdf','image/jpeg','image/png','image/jpg'];
+            const validExts  = ['pdf','jpg','jpeg','png'];
+            const ext = file.name.split('.').pop().toLowerCase();
+            if (!validTypes.includes(file.type) || !validExts.includes(ext)) {
+                alert("Unsupported file type. Please upload a PDF, JPG, or PNG.");
+                return false;
+            }
+            return true;
+        }
+
+        // ── OCR preprocessing (grayscale + contrast boost) ──────────────────────
+        async function preprocessImageForOCR(fileOrCanvas) {
+            return new Promise((resolve, reject) => {
+                const isFile = fileOrCanvas instanceof File || fileOrCanvas instanceof Blob;
+                const img = new Image();
+                img.onload = () => {
+                    const scale  = img.width < 1000 ? 2 : 1;
+                    const canvas = document.createElement('canvas');
+                    canvas.width  = img.width  * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const d = imageData.data;
+                    const cf = (259 * (128 + 255)) / (255 * (259 - 128));
+                    for (let i = 0; i < d.length; i += 4) {
+                        const g = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
+                        const c = Math.max(0, Math.min(255, cf * (g - 128) + 128));
+                        d[i] = d[i+1] = d[i+2] = c;
+                    }
+                    ctx.putImageData(imageData, 0, 0);
+                    resolve(canvas);
+                };
+                img.onerror = () => reject(new Error("Image preprocessing failed"));
+                if (isFile) {
+                    const url = URL.createObjectURL(fileOrCanvas);
+                    img.src = url;
+                    img.addEventListener('load', () => URL.revokeObjectURL(url));
+                } else {
+                    img.src = fileOrCanvas.toDataURL('image/png');
+                }
+            });
+        }
+
+        // ── OCR ─────────────────────────────────────────────────────────────────
+        async function extractTextFromImage(fileOrCanvas) {
+            console.log("OCR Started");
+            try {
+                const canvas = await preprocessImageForOCR(fileOrCanvas);
+                const result = await Tesseract.recognize(canvas, 'eng');
+                console.log("OCR Completed");
+                return result.data.text || "";
+            } catch (err) {
+                console.error("OCR Error:", err);
+                return "";
+            }
+        }
+
+        // ── PDF → text (text layer first, OCR fallback per page) ────────────────
+        async function extractTextFromPDF(file) {
+            try {
+                console.log("File Selected:", file.name);
+                console.log("File Type:", file.type);
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                console.log("PDF Loaded");
+                console.log("Page Count:", pdf.numPages);
+
+                let fullText = "";
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page    = await pdf.getPage(i);
+                    const content = await page.getTextContent();
+                    fullText += content.items.map(item => item.str).join(" ") + " ";
+                }
+
+                console.log("Raw Extracted Text:", fullText);
+                console.log("PDF Text Length:", fullText.trim().length);
+
+                // Scanned/image PDF fallback → OCR every page
+                if (fullText.trim().length < 20) {
+                    console.log("PDF text < 20 chars → OCR fallback activated");
+                    let ocrText = "";
+                    for (let i = 1; i <= pdf.numPages; i++) {
+                        console.log(`Running OCR on PDF Page ${i}/${pdf.numPages}...`);
+                        const page     = await pdf.getPage(i);
+                        const viewport = page.getViewport({ scale: 2 });
+                        const canvas   = document.createElement('canvas');
+                        canvas.width   = viewport.width;
+                        canvas.height  = viewport.height;
+                        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+                        const t = await extractTextFromImage(canvas);
+                        if (t && t.trim()) ocrText += t + " ";
+                    }
+                    console.log("Final OCR Text Length:", ocrText.trim().length);
+                    return ocrText;
+                }
+                return fullText;
+            } catch (err) {
+                console.error("PDF Parsing Error:", err);
+                return "";
+            }
+        }
+
+        // ── Natural-language summary generator ──────────────────────────────────
+        function generateHumanSummary(text) {
+            const upper = text.toUpperCase();
+
+            // Extract patient name
+            let name = localStorage.getItem("userName") || "The patient";
+            const nameMatch = text.match(/(?:Patient\s*Name|Name)\s*[:\-]?\s*([A-Za-z][A-Za-z\s]{1,30})(?=\n|\r|Age|Gender|Sex|Date|ID)/i);
+            if (nameMatch && nameMatch[1].trim().length > 1) name = nameMatch[1].trim().split(" ")[0];
+
+            let findings     = [];   // human-readable finding sentences
+            let criticalFlag = false;
+            let recommendation = "";
+            let reportTypeLabel = "medical report";
+
+            // ── COVID ──────────────────────────────────────────────────────────
+            if (upper.includes("COVID") || upper.includes("SARS-COV-2") || upper.includes("RT-PCR")) {
+                reportTypeLabel = "COVID-19 RT-PCR report";
+                if (upper.includes("POSITIVE") || upper.includes("DETECTED")) {
+                    findings.push(`The report confirms a positive result for COVID-19 infection.`);
+                    findings.push(`At this stage, no severe respiratory complications are indicated in the document.`);
+                    recommendation = `Home isolation is advised. Stay well hydrated, rest adequately, and contact a doctor promptly if you experience breathlessness, persistent high fever, or worsening symptoms.`;
+                } else if (upper.includes("NEGATIVE") || upper.includes("NOT DETECTED")) {
+                    findings.push(`The COVID-19 RT-PCR result is negative, meaning no active infection was detected at the time of testing.`);
+                    recommendation = `Continue maintaining good hygiene and follow any precautions recommended by your doctor.`;
+                }
+            }
+
+            // ── Hemoglobin ────────────────────────────────────────────────────
+            const hbMatch = text.match(/Hemoglobin\s*[:\-]?\s*(\d+\.?\d*)/i) ||
+                            text.match(/\bHb\b\s*[:\-]?\s*(\d+\.?\d*)/i);
+            if (hbMatch) {
+                reportTypeLabel = reportTypeLabel === "medical report" ? "blood test report" : reportTypeLabel;
+                const val = parseFloat(hbMatch[1]);
+                if (val < 8.0) {
+                    findings.push(`Hemoglobin is critically low at ${val} g/dL, which may indicate severe anemia or significant blood loss.`);
+                    criticalFlag = true;
+                    recommendation = `Immediate medical consultation is strongly recommended. Do not delay seeking care.`;
+                } else if (val < 12.0) {
+                    findings.push(`Hemoglobin levels are below the normal range at ${val} g/dL, suggesting mild to moderate anemia.`);
+                    if (!recommendation) recommendation = `An iron-rich diet and a follow-up consultation with your physician is advisable.`;
+                } else if (val > 17.5) {
+                    findings.push(`Hemoglobin is slightly elevated at ${val} g/dL, which could be related to dehydration.`);
+                }
+            }
+
+            // ── WBC ───────────────────────────────────────────────────────────
+            const wbcMatch = text.match(/(?:WBC|White Blood Cells?|Total\s+Leukocyte)\s*[:\-]?\s*(\d+\.?\d*)/i);
+            if (wbcMatch) {
+                let val = parseFloat(wbcMatch[1]);
+                if (val < 30) val *= 1000;
+                reportTypeLabel = reportTypeLabel === "medical report" ? "blood test report" : reportTypeLabel;
+                if (val > 25000) {
+                    findings.push(`White blood cell count is very high at ${val} /µL, which is a strong indicator of a significant infection or inflammatory process.`);
+                    criticalFlag = true;
+                    if (!recommendation) recommendation = `Please seek medical attention promptly.`;
+                } else if (val > 11000) {
+                    findings.push(`White blood cell count is elevated at ${val} /µL, suggesting the body may be fighting an infection or inflammation.`);
+                    if (!recommendation) recommendation = `A follow-up with your doctor is recommended to investigate the underlying cause.`;
+                } else if (val < 4500) {
+                    findings.push(`White blood cell count is lower than normal at ${val} /µL, which may indicate a weakened immune response.`);
+                }
+            }
+
+            // ── Glucose ───────────────────────────────────────────────────────
+            const sugarMatch = text.match(/(?:Glucose|Blood\s+Sugar|FBS|RBS)\s*[:\-]?\s*(\d+\.?\d*)/i);
+            if (sugarMatch) {
+                const val = parseFloat(sugarMatch[1]);
+                reportTypeLabel = reportTypeLabel === "medical report" ? "blood sugar report" : reportTypeLabel;
+                if (val > 250) {
+                    findings.push(`Blood glucose is dangerously elevated at ${val} mg/dL, which requires immediate medical attention.`);
+                    criticalFlag = true;
+                    if (!recommendation) recommendation = `Please consult a doctor immediately. Do not ignore elevated blood sugar of this level.`;
+                } else if (val > 125) {
+                    findings.push(`Blood sugar levels are above the normal range at ${val} mg/dL, which may suggest uncontrolled glucose or early diabetes risk.`);
+                    if (!recommendation) recommendation = `A consultation with a physician and dietary monitoring are recommended.`;
+                } else if (val < 70) {
+                    findings.push(`Blood sugar is lower than normal at ${val} mg/dL, which may cause dizziness or weakness.`);
+                    if (!recommendation) recommendation = `Eat something with sugar immediately if symptomatic, and consult your doctor.`;
+                }
+            }
+
+            // ── Cholesterol ───────────────────────────────────────────────────
+            const cholMatch = text.match(/(?:Total\s+)?Cholesterol\s*[:\-]?\s*(\d+\.?\d*)/i);
+            if (cholMatch) {
+                const val = parseFloat(cholMatch[1]);
+                if (val > 240) {
+                    findings.push(`Total cholesterol is high at ${val} mg/dL, which increases cardiovascular risk.`);
+                    if (!recommendation) recommendation = `Lifestyle changes, dietary adjustments, and consultation with a cardiologist are advised.`;
+                } else if (val > 200) {
+                    findings.push(`Cholesterol levels are borderline high at ${val} mg/dL.`);
+                    if (!recommendation) recommendation = `Consider dietary improvements and a routine check-up with your physician.`;
+                }
+            }
+
+            // ── SpO2 ──────────────────────────────────────────────────────────
+            const oxMatch = text.match(/(?:SpO2|Oxygen\s*Saturation)\s*[:\-]?\s*(\d+\.?\d*)/i);
+            if (oxMatch) {
+                const val = parseFloat(oxMatch[1]);
+                if (val < 90) {
+                    findings.push(`Oxygen saturation is critically low at ${val}%, which may indicate severe respiratory distress.`);
+                    criticalFlag = true;
+                    if (!recommendation) recommendation = `Seek emergency medical care immediately.`;
+                } else if (val < 95) {
+                    findings.push(`Oxygen saturation is slightly below normal at ${val}%.`);
+                    if (!recommendation) recommendation = `Monitor your breathing closely and consult a doctor if this persists.`;
+                }
+            }
+
+            // ── Platelet ──────────────────────────────────────────────────────
+            const platMatch = text.match(/(?:Platelet|PLT)\s*[:\-]?\s*(\d+\.?\d*)/i);
+            if (platMatch) {
+                let val = parseFloat(platMatch[1]);
+                if (val < 100) val *= 1000;
+                if (val < 50000) {
+                    findings.push(`Platelet count is critically low at ${val} /µL, which may pose a risk of abnormal bleeding.`);
+                    criticalFlag = true;
+                    if (!recommendation) recommendation = `Seek medical attention immediately.`;
+                } else if (val < 150000) {
+                    findings.push(`Platelet count is below normal at ${val} /µL, which warrants monitoring.`);
+                }
+            }
+
+            // ── X-Ray / Radiology ─────────────────────────────────────────────
+            if (upper.includes("X-RAY") || upper.includes("XRAY") || upper.includes("RADIOGRAPH")) {
+                reportTypeLabel = "radiology / X-ray report";
+                if (findings.length === 0) {
+                    findings.push(`A radiological or X-ray report was detected. The AI was unable to automatically interpret imaging findings from this document.`);
+                    recommendation = `Please consult your radiologist or attending physician to review this report in detail.`;
+                }
+            }
+
+            // ── Prescription ──────────────────────────────────────────────────
+            if (upper.includes("PRESCRIPTION") || (upper.includes("TABLET") && upper.includes("MG"))) {
+                reportTypeLabel = "medical prescription";
+                if (findings.length === 0) {
+                    findings.push(`A medical prescription was detected in the uploaded document.`);
+                    recommendation = `Follow the dosage and timing instructions exactly as prescribed by your doctor.`;
+                }
+            }
+
+            // ── Low confidence fallback ───────────────────────────────────────
+            if (findings.length === 0) {
+                return {
+                    name,
+                    reportTypeLabel,
+                    mainParagraph: `${name}'s uploaded document was processed, however the AI was unable to identify clear medical values or standard report markers in the extracted text. This may be due to an unusual report format, a very low resolution scan, or a non-standard layout.`,
+                    recommendation: `Please consult your doctor directly, who can review the original document and provide an accurate interpretation.`,
+                    isCritical: false,
+                    lowConfidence: true
+                };
+            }
+
+            // ── Build natural paragraph ───────────────────────────────────────
+            const introLine = `${name}'s uploaded ${reportTypeLabel} was analyzed successfully.`;
+            const findingsParagraph = findings.join(" ");
+            const mainParagraph = `${introLine}\n\n${findingsParagraph}`;
+
+            if (!recommendation) {
+                recommendation = `Continue routine health monitoring and consult your physician for a full review of this report.`;
+            }
+
+            return { name, reportTypeLabel, mainParagraph, recommendation, isCritical: criticalFlag, lowConfidence: false };
+        }
+
+        // ── Main Button Handler ──────────────────────────────────────────────────
+        analyzeBtn.addEventListener('click', async () => {
+            if (!selectedFile || !validateFile(selectedFile)) return;
+
+            document.getElementById("loading").style.display        = "block";
+            document.getElementById("results-display").style.display = "none";
+            document.getElementById("critical-alert").style.display  = "none";
+            analyzeBtn.disabled = true;
+
+            const setStep = (msg) => {
+                document.getElementById("loading-step").innerText = msg;
+                console.log("Step:", msg);
+            };
+
+            try {
+                setStep("Uploading report...");
+                await new Promise(r => setTimeout(r, 400));
+
+                setStep("Reading report...");
+                let extractedText = "";
+
+                if (selectedFile.type === 'application/pdf') {
+                    extractedText = await extractTextFromPDF(selectedFile);
+                } else {
+                    console.log("File Selected:", selectedFile.name);
+                    console.log("File Type:", selectedFile.type);
+                    extractedText = await extractTextFromImage(selectedFile);
+                }
+
+                if (!extractedText) extractedText = "";
+                const cleanedText = extractedText.trim();
+                console.log("Final Medical Text:", cleanedText);
+                console.log("Extracted text length:", cleanedText.length);
+
+                if (cleanedText.length < 20) {
+                    throw new Error("Could not extract readable medical data from the uploaded report. Please ensure the file is a clear, legible medical document.");
+                }
+
+                setStep("Understanding report content...");
+                await new Promise(r => setTimeout(r, 700));
+
+                setStep("Generating your summary...");
+                await new Promise(r => setTimeout(r, 700));
+
+                const result = generateHumanSummary(cleanedText);
+                console.log("Summary generated for:", result.name);
+
+                // Update UI
+                document.getElementById("res-patient").innerText          = result.name;
+                document.getElementById("res-summary-text").innerText     = result.mainParagraph;
+                document.getElementById("res-recommendation").innerText   = result.recommendation;
+
+                if (result.isCritical) {
+                    document.getElementById("critical-alert").style.display = "flex";
+                }
+
+                document.getElementById("loading").style.display         = "none";
+                document.getElementById("results-display").style.display  = "block";
+
+            } catch (error) {
+                console.error("Analysis Error:", error);
+                document.getElementById("loading").style.display = "none";
+                alert(error.message || "Could not extract readable medical data from uploaded report.");
+            } finally {
+                analyzeBtn.disabled = false;
+            }
+        });
+    </script>
+
+</body>
+</html>

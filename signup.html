@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - DocPal</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background-color: #f7fbff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+        /* Background decorations */
+        .bg-decorative {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(74, 144, 226, 0.1) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            z-index: 0;
+            top: -100px;
+            left: -100px;
+        }
+        .bg-decorative-2 {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(144, 19, 254, 0.05) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            z-index: 0;
+            bottom: -50px;
+            right: -50px;
+        }
+        
+        .auth-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 450px;
+            z-index: 10;
+            position: relative;
+            text-align: center;
+        }
+        .auth-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 2rem;
+            color: #1f2a44;
+        }
+        .auth-logo i {
+            color: #4a90e2;
+            font-size: 2rem;
+        }
+        .auth-logo h1 {
+            font-size: 1.8rem;
+            margin: 0;
+            font-weight: 800;
+        }
+        
+        .form-group {
+            text-align: left;
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+        .form-control:focus {
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+            outline: none;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+        .submit-btn:hover {
+            background: #357abd;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(74, 144, 226, 0.2);
+        }
+        
+        .auth-links {
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: #718096;
+        }
+        .auth-links a {
+            color: #4a90e2;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .auth-links a:hover {
+            text-decoration: underline;
+        }
+        
+        .error-message {
+            color: #e53e3e;
+            background: #fff5f5;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+            font-size: 0.9rem;
+        }
+        .success-message {
+            color: #38a169;
+            background: #f0fff4;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-decorative"></div>
+    <div class="bg-decorative-2"></div>
+
+    <div class="auth-card">
+        <a href="index.html" style="text-decoration:none;">
+            <div class="auth-logo">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <h1>DocPal</h1>
+            </div>
+        </a>
+        <h2 style="margin-bottom: 1.5rem; color: #1f2a44;">Create an Account</h2>
+        
+        <div class="error-message" id="error-message"></div>
+        <div class="success-message" id="success-message"></div>
+
+        <form id="signup-form">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" class="form-control" placeholder="John Doe" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" class="form-control" placeholder="john@example.com" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" class="form-control" placeholder="+1 (555) 000-0000" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" class="form-control" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required>
+            </div>
+            <button type="submit" class="submit-btn" id="submit-btn"><i class="fa-regular fa-user"></i> Sign Up</button>
+        </form>
+        
+        <div class="auth-links">
+            Already have an account? <a href="login.html">Log In</a>
+        </div>
+    </div>
+
+    <script>
+        // Guard: must be served via HTTP, not file://
+        if (window.location.protocol === 'file:') {
+            alert('ERROR: Open this page via XAMPP: http://localhost/docpal/signup.html');
+        }
+
+        // Derive API base from current host so it works on any machine
+        const API_BASE = 'http://localhost/docpal/api';
+
+        document.getElementById('signup-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const btn    = document.getElementById('submit-btn');
+            const errDiv = document.getElementById('error-message');
+            const sucDiv = document.getElementById('success-message');
+
+            btn.disabled  = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating Account...';
+            errDiv.style.display = 'none';
+            sucDiv.style.display = 'none';
+
+            const name     = document.getElementById('name').value.trim();
+            const email    = document.getElementById('email').value.trim();
+            const phone    = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!name || !email || !password || !phone) {
+                errDiv.innerText = 'All fields are required.';
+                errDiv.style.display = 'block';
+                btn.disabled  = false;
+                btn.innerHTML = '<i class="fa-regular fa-user"></i> Sign Up';
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/signup.php`, {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ name, email, phone, password, role: 'patient' })
+                });
+
+                let data;
+                const contentType = res.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    data = await res.json();
+                } else {
+                    const text = await res.text();
+                    throw new Error('Server returned non-JSON: ' + text.substring(0, 200));
+                }
+
+                if (data.status === 'success') {
+                    sucDiv.innerText = data.message + ' Redirecting to login...';
+                    sucDiv.style.display = 'block';
+                    setTimeout(() => { window.location.href = 'login.html'; }, 1500);
+                } else {
+                    errDiv.innerText = data.message || 'Signup failed.';
+                    errDiv.style.display = 'block';
+                    btn.disabled  = false;
+                    btn.innerHTML = '<i class="fa-regular fa-user"></i> Sign Up';
+                }
+
+            } catch (err) {
+                console.error('Signup Error:', err);
+                errDiv.innerText = err.message;
+                errDiv.style.display = 'block';
+                btn.disabled  = false;
+                btn.innerHTML = '<i class="fa-regular fa-user"></i> Sign Up';
+            }
+        });
+    </script>
+</body>
+</html>

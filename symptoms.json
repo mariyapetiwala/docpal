@@ -1,0 +1,154 @@
+{
+  "systems": [
+    {
+      "id": "heart",
+      "name": "Heart",
+      "icon": "❤️",
+      "symptoms": [
+        { "id": "fatigue", "name": "Fatigue", "type": "common" },
+        { "id": "dizziness", "name": "Dizziness", "type": "common" },
+        { "id": "shortness_breath", "name": "Shortness of breath", "type": "common", "emergency": true },
+        { "id": "chest_pain", "name": "Crushing chest pain", "type": "specific", "emergency": true },
+        { "id": "arm_pain", "name": "Pain radiating to arm", "type": "specific", "emergency": true },
+        { "id": "irregular_beat", "name": "Irregular heartbeat", "type": "specific" }
+      ],
+      "diseases": [
+        {
+          "name": "Cardiac Arrest / Heart Attack",
+          "specialty": "Cardiology",
+          "matches": ["fatigue", "shortness_breath", "chest_pain", "arm_pain"]
+        },
+        {
+          "name": "Arrhythmia",
+          "specialty": "Cardiology",
+          "matches": ["fatigue", "dizziness", "irregular_beat", "shortness_breath"]
+        }
+      ]
+    },
+    {
+      "id": "brain",
+      "name": "Brain",
+      "icon": "🧠",
+      "symptoms": [
+        { "id": "headache", "name": "Headache", "type": "common" },
+        { "id": "confusion", "name": "Confusion", "type": "common", "emergency": true },
+        { "id": "vision_blur", "name": "Blurred Vision", "type": "common" },
+        { "id": "slurred_speech", "name": "Slurred speech", "type": "specific", "emergency": true },
+        { "id": "face_droop", "name": "Facial drooping", "type": "specific", "emergency": true },
+        { "id": "memory_loss", "name": "Severe memory loss", "type": "specific" }
+      ],
+      "diseases": [
+        {
+          "name": "Stroke",
+          "specialty": "Neurology",
+          "matches": ["headache", "confusion", "vision_blur", "slurred_speech", "face_droop"]
+        },
+        {
+          "name": "Migraine",
+          "specialty": "Neurology",
+          "matches": ["headache", "vision_blur"]
+        }
+      ]
+    },
+    {
+      "id": "lungs",
+      "name": "Lungs",
+      "icon": "🫁",
+      "symptoms": [
+        { "id": "cough", "name": "Persistent Cough", "type": "common" },
+        { "id": "fever", "name": "Fever", "type": "common" },
+        { "id": "shortness_breath", "name": "Shortness of breath", "type": "common", "emergency": true },
+        { "id": "wheezing", "name": "Wheezing", "type": "specific" },
+        { "id": "blood_cough", "name": "Coughing up blood", "type": "specific", "emergency": true }
+      ],
+      "diseases": [
+        {
+          "name": "Pneumonia",
+          "specialty": "Pulmonology",
+          "matches": ["cough", "fever", "shortness_breath"]
+        },
+        {
+          "name": "Asthma",
+          "specialty": "Pulmonology",
+          "matches": ["cough", "shortness_breath", "wheezing"]
+        },
+        {
+          "name": "Tuberculosis / Severe Infection",
+          "specialty": "Pulmonology",
+          "matches": ["cough", "fever", "blood_cough"]
+        }
+      ]
+    },
+    {
+      "id": "stomach",
+      "name": "Digestive",
+      "icon": "🍽️",
+      "symptoms": [
+        { "id": "nausea", "name": "Nausea / Vomiting", "type": "common" },
+        { "id": "bloating", "name": "Bloating", "type": "common" },
+        { "id": "diarrhea", "name": "Diarrhea", "type": "common" },
+        { "id": "severe_pain", "name": "Severe piercing abdominal pain", "type": "specific", "emergency": true },
+        { "id": "blood_stool", "name": "Blood in stool", "type": "specific", "emergency": true }
+      ],
+      "diseases": [
+        {
+          "name": "Food Poisoning / Gastroenteritis",
+          "specialty": "Gastroenterology",
+          "matches": ["nausea", "bloating", "diarrhea"]
+        },
+        {
+          "name": "Appendicitis or Peptic Ulcer",
+          "specialty": "Gastroenterology",
+          "matches": ["nausea", "severe_pain"]
+        }
+      ]
+    },
+    {
+      "id": "bones",
+      "name": "Bones",
+      "icon": "🦴",
+      "symptoms": [
+        { "id": "joint_pain", "name": "Joint pain", "type": "common" },
+        { "id": "limp", "name": "Limping", "type": "common" },
+        { "id": "swelling", "name": "Swelling around joint", "type": "common" },
+        { "id": "deformity", "name": "Visible deformity", "type": "specific", "emergency": true },
+        { "id": "unable_bear", "name": "Unable to bear weight", "type": "specific" }
+      ],
+      "diseases": [
+        {
+          "name": "Arthritis",
+          "specialty": "Orthopedics",
+          "matches": ["joint_pain", "swelling"]
+        },
+        {
+          "name": "Fracture / Severe Sprain",
+          "specialty": "Orthopedics",
+          "matches": ["joint_pain", "swelling", "deformity", "unable_bear"]
+        }
+      ]
+    },
+    {
+      "id": "skin",
+      "name": "Skin",
+      "icon": "fa-hand-dots",
+      "symptoms": [
+        { "id": "itching", "name": "Itching", "type": "common" },
+        { "id": "redness", "name": "Redness or inflammation", "type": "common" },
+        { "id": "hives", "name": "Sudden hives", "type": "specific" },
+        { "id": "spreading_rash", "name": "Rapidly spreading red rash", "type": "specific", "emergency": true }
+      ],
+      "diseases": [
+        {
+          "name": "Allergic Reaction",
+          "specialty": "Dermatology",
+          "matches": ["itching", "redness", "hives"]
+        },
+        {
+          "name": "Cellulitis",
+          "specialty": "Dermatology",
+          "matches": ["redness", "spreading_rash"]
+        }
+      ]
+    }
+  ]
+}
